@@ -10,7 +10,8 @@ from django.conf import settings
 
 def datos_gimnasio(request):
     """Datos legales del gimnasio (settings.DATOS_GIMNASIO) para el footer y las páginas legales."""
-    return {'gimnasio': getattr(settings, 'DATOS_GIMNASIO', {})}
+    return {'gimnasio': getattr(settings, 'DATOS_GIMNASIO', {}),
+            'contacto_gymtrack': getattr(settings, 'CONTACTO_GYMTRACK', {})}
 
 
 ETIQUETAS_ROL = {

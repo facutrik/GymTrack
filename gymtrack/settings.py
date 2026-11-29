@@ -182,6 +182,13 @@ SERVER_EMAIL = DEFAULT_FROM_EMAIL
 # DATOS LEGALES DEL GIMNASIO
 # Se usan en los Términos y Condiciones, la Política de Privacidad y el Botón de Arrepentimiento.
 # ⚠ SON DATOS DE EJEMPLO: reemplazarlos por los reales del gimnasio antes de publicar el sitio.
+# Contacto comercial de la plataforma GymTrack (botones de la portada pública)
+CONTACTO_GYMTRACK = {
+    # Número con código de país y área, solo dígitos (así lo pide wa.me)
+    'whatsapp': _env('GYMTRACK_WHATSAPP') or '5493416485537',
+    'email': _env('GYMTRACK_EMAIL') or 'gymtrackos@gmail.com',
+}
+
 DATOS_GIMNASIO = {
     'nombre_fantasia': 'Bodynamic',
     'razon_social': 'Bodynamic S.R.L.',

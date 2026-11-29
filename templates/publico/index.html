@@ -314,14 +314,24 @@
                             </div>
                             <div class="p-3.5 rounded-xl bg-slate-900/60 border border-slate-800/80 space-y-1">
                                 <p class="text-xs text-slate-400">Soporte e Implementación</p>
-                                <p class="text-xs text-slate-300 font-medium flex items-center gap-2">
-                                    <i class="fa-brands fa-whatsapp text-emerald-400"></i> Puesta en marcha en menos de 24 hs
-                                </p>
+                                <p class="text-xs text-slate-300 font-medium">Puesta en marcha en menos de 24 hs</p>
+                                <div class="flex flex-wrap gap-2 pt-2">
+                                    <a href="https://wa.me/{{ contacto_gymtrack.whatsapp }}?text={{ 'Hola GymTrack, quiero consultar por la implementación en mi gimnasio.'|urlencode }}" target="_blank" rel="noopener"
+                                       class="flex-1 inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500 hover:text-slate-950 text-xs font-bold transition">
+                                        <i class="fa-brands fa-whatsapp text-sm"></i> WhatsApp
+                                    </a>
+                                    <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to={{ contacto_gymtrack.email|urlencode }}&amp;su={{ 'Consulta sobre GymTrack'|urlencode }}&amp;body={{ 'Hola GymTrack, quiero consultar por la implementación en mi gimnasio.'|urlencode }}"
+                                       target="_blank" rel="noopener" title="{{ contacto_gymtrack.email }}"
+                                       class="flex-1 inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-blue-500/40 bg-blue-500/10 text-blue-300 hover:bg-blue-600 hover:text-white text-xs font-bold transition">
+                                        <i class="fa-solid fa-envelope text-sm"></i> Email
+                                    </a>
+                                </div>
+                                <p class="text-[11px] text-slate-500 pt-1 break-all">{{ contacto_gymtrack.email }}</p>
                             </div>
                         </div>
                     </div>
                     <div class="mt-6 pt-4 border-t border-slate-800">
-                        <a href="https://wa.me/" target="_blank" class="block text-center w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700/80 font-semibold text-xs rounded-xl transition">
+                        <a href="https://wa.me/{{ contacto_gymtrack.whatsapp }}?text={{ 'Hola GymTrack, quiero solicitar una demo guiada.'|urlencode }}" target="_blank" rel="noopener" class="block text-center w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700/80 font-semibold text-xs rounded-xl transition">
                             Solicitar Demo Guiada
                         </a>
                     </div>
@@ -357,7 +367,7 @@
                             <li class="flex items-center gap-2"><span class="text-emerald-400 font-bold">✓</span> Cálculo automático de mora</li>
                         </ul>
                     </div>
-                    <a href="https://wa.me/" target="_blank" class="block text-center w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700/80 font-semibold text-xs rounded-xl transition">
+                    <a href="https://wa.me/{{ contacto_gymtrack.whatsapp }}?text={{ 'Hola GymTrack, quiero consultar por el Plan Start.'|urlencode }}" target="_blank" rel="noopener" class="block text-center w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700/80 font-semibold text-xs rounded-xl transition">
                         Consultar Plan Start
                     </a>
                 </div>
@@ -375,8 +385,8 @@
                             <li class="flex items-center gap-2"><span class="text-emerald-400 font-bold">✓</span> Marca Blanca (GYMtrack × Tu Gym)</li>
                         </ul>
                     </div>
-                    <a href="https://wa.me/" target="_blank" class="block text-center w-full py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs rounded-xl shadow transition">
-                        Contratar Plan Pro
+                    <a href="https://wa.me/{{ contacto_gymtrack.whatsapp }}?text={{ 'Hola GymTrack, quiero consultar por el Plan Pro.'|urlencode }}" target="_blank" rel="noopener" class="block text-center w-full py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs rounded-xl shadow transition">
+                        Consultar Plan Pro
                     </a>
                 </div>
 <!-- 3. Plan Premium -->
@@ -391,8 +401,8 @@
                             <li class="flex items-center gap-2"><span class="text-emerald-400 font-bold">✓</span> Reportes financieros consolidados</li>
                         </ul>
                     </div>
-                    <a href="https://wa.me/" target="_blank" class="block text-center w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700/80 font-semibold text-xs rounded-xl transition">
-                        Contactar Ventas
+                    <a href="https://wa.me/{{ contacto_gymtrack.whatsapp }}?text={{ 'Hola GymTrack, quiero consultar por el Plan Premium.'|urlencode }}" target="_blank" rel="noopener" class="block text-center w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700/80 font-semibold text-xs rounded-xl transition">
+                        Consultar Plan Premium
                     </a>
                 </div>
 <!-- 4. Plan a Medida -->
@@ -408,7 +418,7 @@
                             <li class="flex items-center gap-2"><span class="text-emerald-400 font-bold">✓</span> Soporte técnico dedicado</li>
                         </ul>
                     </div>
-                    <a href="https://wa.me/" target="_blank" class="block text-center w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700/80 font-semibold text-xs rounded-xl transition">
+                    <a href="https://wa.me/{{ contacto_gymtrack.whatsapp }}?text={{ 'Hola GymTrack, quiero armar un plan a medida para mi gimnasio.'|urlencode }}" target="_blank" rel="noopener" class="block text-center w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700/80 font-semibold text-xs rounded-xl transition">
                         Armar Plan a Medida
                     </a>
                 </div>
