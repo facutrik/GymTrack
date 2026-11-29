@@ -127,6 +127,16 @@ if _env('DB_ENGINE').lower() == 'sqlite':
         }
     }
 
+# --- Reglas de acceso -------------------------------------------------------------------------------
+LOGIN_MAX_INTENTOS = 3          # intentos fallidos seguidos antes de bloquear
+LOGIN_SEGUNDOS_BLOQUEO = 60
+PASSWORD_RESET_TIMEOUT = 15 * 60   # el enlace para recuperar la contraseña vence a los 15 minutos
+HORAS_ANTICIPACION_CANCELAR = 2    # para cancelar una reserva
+# Ingreso de socios solo en horario de atención: {día de la semana (0 = lunes): (desde, hasta)}
+HORARIO_INGRESOS = {0: (7, 22), 1: (7, 22), 2: (7, 22), 3: (7, 22), 4: (7, 22), 5: (9, 13)}
+# Para mostrar el sistema fuera de ese horario: GYMTRACK_CONTROL_HORARIO=False en el .env
+CONTROL_HORARIO = _env('GYMTRACK_CONTROL_HORARIO', 'True').lower() in ('1', 'true', 'si', 'yes')
+
 AUTH_PASSWORD_VALIDATORS = [
     {
         'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',

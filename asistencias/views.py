@@ -1,3 +1,4 @@
+from asistencias.horario import fuera_de_horario
 from datetime import datetime, time
 from django.shortcuts import redirect
 from django.contrib.auth.decorators import login_required
@@ -154,6 +155,9 @@ def registrar_asistencia(request):
         return redirect('dashboard')
 
     if request.method == 'POST':
+        if cerrado := fuera_de_horario():
+            messages.error(request, cerrado)
+            return redirect('dashboard')
         dni = request.POST.get('dni', '').strip()
         hoy = timezone.localdate()
         inicio_dia = timezone.make_aware(datetime.combine(hoy, time.min))

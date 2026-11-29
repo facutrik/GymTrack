@@ -64,7 +64,7 @@
             {% if form.errors %}
                 <div class="mb-5 p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 text-red-300 text-xs flex items-center gap-2.5">
                     <i class="fa-solid fa-circle-exclamation text-red-400 text-sm"></i>
-                    <span>Usuario o contraseña incorrectos. Verificá los datos e intentá de nuevo.</span>
+                    <span>{% if form.mensaje_bloqueo %}{{ form.mensaje_bloqueo }}{% else %}Usuario o contraseña incorrectos. Verificá los datos e intentá de nuevo.{% endif %}</span>
                 </div>
             {% endif %}
             <form method="POST" action="{% url 'login' %}" class="space-y-4">

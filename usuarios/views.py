@@ -20,6 +20,8 @@ from asistencias.models import Asistencia
 from socios.models import Socio
 from pagos.models import Pago, SolicitudArrepentimiento
 from pagos.cobros import ACCIONES_COBRO, contexto_cobro, registrar_cobro
+from asistencias.horario import fuera_de_horario
+from reservas.horarios import clase_por_empezar
 from rutinas.models import Rutina, DiaEntrenamiento, Ejercicio
 from rutinas.staff import contexto_rutinas, procesar_rutinas
 from rutinas.views import obtener_recordatorios
@@ -133,6 +135,9 @@ def dashboard(request):
 
         # B. REGISTRAR ASISTENCIA DE SOCIO
         if request.method == 'POST' and request.POST.get('accion') == 'registrar_asistencia':
+            if cerrado := fuera_de_horario():
+                messages.error(request, cerrado)
+                return redirect('dashboard')
             dni = request.POST.get('dni', '').strip()
             usuario_socio = Usuario.objects.filter(username=dni, rol='socio', is_superuser=False).first()
             if not usuario_socio:
@@ -1053,6 +1058,11 @@ def mis_reservas_socio(request):
     if request.method == 'POST' and request.POST.get('accion') == 'cancelar_actividad':
         act_id = request.POST.get('actividad_id')
         act_obj = get_object_or_404(Actividad, id=act_id)
+        inicio = clase_por_empezar(act_obj)
+        if inicio:
+            messages.error(request, f"Las cancelaciones deben hacerse con al menos {settings.HORAS_ANTICIPACION_CANCELAR} horas "
+                                    f"de anticipación. {act_obj.nombre} empieza hoy a las {inicio:%H:%M} hs.")
+            return redirect('mis_reservas')
         if Reserva:
             campos_res = {f.name: f for f in Reserva._meta.get_fields()}
             fk_horario = next((n for n in ('horario', 'clase', 'turno', 'horario_clase') if n in campos_res), None)

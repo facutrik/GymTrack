@@ -1,6 +1,7 @@
 from django.urls import path
 from django.contrib.auth import views as auth_views
 from usuarios import views as usuarios_views
+from usuarios.forms import LoginConBloqueo
 from socios import views as socios_views
 from pagos import views as pagos_views
 from actividades import views as actividades_views
@@ -11,7 +12,8 @@ from novedades import views as novedades_views
 urlpatterns = [
 # Portada pública y autenticación
     path('', usuarios_views.inicio_publico, name='inicio'),
-    path('login/', auth_views.LoginView.as_view(template_name='login.html'), name='login'),
+    path('login/', auth_views.LoginView.as_view(template_name='login.html', authentication_form=LoginConBloqueo),
+         name='login'),
     path('logout/', auth_views.LogoutView.as_view(next_page='inicio'), name='logout'),
 
 # Botón de Arrepentimiento (público, Res. 424/2020)
