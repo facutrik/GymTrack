@@ -323,7 +323,7 @@
                                 id="btn-dia-profe-{{ forloop.counter }}"
                                 class="btn-dia-profe p-4 rounded-2xl border text-left transition cursor-pointer {% if forloop.first %}bg-slate-900 border-2 border-blue-500 shadow-lg shadow-blue-500/10{% else %}bg-slate-900/60 border-slate-800 hover:border-slate-700{% endif %}">
                             <div class="flex items-center justify-between mb-1">
-                                <span class="text-[10px] font-bold text-blue-400 uppercase tracking-wider">PROFESOR • DÍA {{ forloop.counter }}</span>
+                                <span class="text-[10px] font-bold text-blue-400 uppercase tracking-wider">PROFESOR • DÍA {{ dia.numero }}</span>
                                 <span class="text-[10px] font-mono text-slate-400">{{ dia.ejercicios.count }} ej.</span>
                             </div>
                             <h4 class="font-bold text-sm text-white">{{ dia.nombre_dia }}</h4>
@@ -335,7 +335,7 @@
                         class="contenido-dia-profe {% if not forloop.first %}hidden{% endif %} bg-slate-900/70 border border-slate-800 rounded-2xl p-5 space-y-4">
                         <div class="flex items-center justify-between border-b border-slate-800 pb-3">
                             <div>
-                                <span class="text-[10px] font-bold text-blue-400 uppercase block">PROFESOR • DÍA {{ forloop.counter }}</span>
+                                <span class="text-[10px] font-bold text-blue-400 uppercase block">PROFESOR • DÍA {{ dia.numero }}</span>
                                 <h4 class="font-bold text-base text-white mt-0.5">{{ dia.nombre_dia }}</h4>
                             </div>
                             <span class="text-xs font-semibold text-blue-400">Plan Personalizado</span>
@@ -584,5 +584,6 @@
 {% endblock %}
 
 {% block scripts %}
+    <script src="{% static 'js/includes/catalogo_ejercicios.js' %}"></script>
     <script src="{% static 'js/socio/mi_rutina.js' %}"></script>
 {% endblock %}

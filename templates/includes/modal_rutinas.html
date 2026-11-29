@@ -1,0 +1,187 @@
+{% comment %}
+    Gestión de rutinas del personal: la misma ventana en admin y recepción (lógica en rutinas/staff.py).
+    Parámetros: modal_id, modal_editar_id y prefijo ('admin' o 'empleado').
+    Cargar después js/includes/catalogo_ejercicios.js y js/includes/rutinas_staff.js.
+{% endcomment %}
+<div id="{{ modal_id }}" data-modal-rutinas class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-5xl w-full p-6 space-y-5 shadow-2xl overflow-y-auto max-h-[92vh]">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl bg-blue-500/10 text-blue-400 flex items-center justify-center text-lg border border-blue-500/20">
+                    <i class="fa-solid fa-dumbbell"></i>
+                </div>
+                <div>
+                    <h3 class="font-extrabold text-white text-base">Gestión y Edición de Rutinas</h3>
+                    <p class="text-xs text-slate-400">Elegí la rutina y el día, y sumá ejercicios desde el catálogo</p>
+                </div>
+            </div>
+            <button type="button" onclick="document.getElementById('{{ modal_id }}').classList.add('hidden')" class="text-slate-400 hover:text-white transition cursor-pointer" aria-label="Cerrar">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+        </div>
+
+        <form method="POST" action="{% url 'dashboard' %}" class="bg-slate-950/80 border border-slate-800 rounded-2xl p-4 space-y-4 text-xs">
+            {% csrf_token %}
+            <input type="hidden" name="accion" value="{{ prefijo }}_agregar_ejercicio_rutina">
+
+            <!-- 1. A quién y qué día -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <div>
+                    <label for="rutinaDestino" class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Tipo de Rutina</label>
+                    <select name="destino" id="rutinaDestino" onchange="mostrarListaRutinas()" class="w-full px-3 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-white">
+                        <option value="socio">Personalizada de un socio</option>
+                        <option value="basica">Predefinida del gimnasio</option>
+                    </select>
+                </div>
+                <div id="bloqueRutinaSocio">
+                    <label for="rutinaSocio" class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Socio</label>
+                    <select name="socio_usuario_id" id="rutinaSocio" onchange="mostrarListaRutinas()" class="w-full px-3 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-white">
+                        {% for u in socios_rutina %}
+                            <option value="{{ u.id }}">{{ u.first_name }} {{ u.last_name }} (DNI: {{ u.username }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div id="bloqueRutinaBasica" class="hidden">
+                    <label for="rutinaBasica" class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Rutina Predefinida</label>
+                    <select name="rutina_basica_id" id="rutinaBasica" onchange="mostrarListaRutinas()" class="w-full px-3 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-white">
+                        {% for rb in rutinas_basicas %}
+                            <option value="{{ rb.id }}">{{ rb.nombre }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label for="rutinaDia" class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Día</label>
+                    <select name="dia" id="rutinaDia" onchange="actualizarDiasRutina()" class="w-full px-3 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-white">
+                        {% for n in dias_rutina %}
+                            <option value="{{ n }}">Día {{ n }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label for="rutinaTitulo" class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Título del día (opcional)</label>
+                    <input type="text" name="titulo_dia" id="rutinaTitulo" maxlength="40" placeholder="Ej: Piernas y glúteos" class="w-full px-3 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-white">
+                </div>
+            </div>
+
+            <!-- 2. Catálogo -->
+            <div class="space-y-3 border-t border-slate-800 pt-4">
+                <div class="flex flex-col sm:flex-row gap-2.5">
+                    <div class="relative flex-1">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
+                        <input type="text" id="buscadorCatalogoHevy" onkeyup="filtrarCatalogoHevy()" onkeydown="if (event.key === 'Enter') event.preventDefault()"
+                            placeholder="Buscar ejercicio (ej: Press banca, Remo, Sentadilla, Polea, Mancuernas)..."
+                            class="w-full pl-9 pr-4 py-2 bg-slate-900 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-blue-500">
+                    </div>
+                    <span id="contadorCatalogoHevy" class="text-[11px] font-mono text-slate-400 self-center px-2"></span>
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                    <button type="button" onclick="seleccionarGrupoHevy('todos', this)" class="btn-grupo-hevy px-3 py-1 rounded-lg bg-blue-600 text-white font-bold text-[11px] cursor-pointer">Todos</button>
+                    <button type="button" onclick="seleccionarGrupoHevy('pecho', this)" class="btn-grupo-hevy px-3 py-1 rounded-lg bg-slate-900 text-slate-400 hover:text-white border border-slate-800 text-[11px] cursor-pointer">Pecho</button>
+                    <button type="button" onclick="seleccionarGrupoHevy('espalda', this)" class="btn-grupo-hevy px-3 py-1 rounded-lg bg-slate-900 text-slate-400 hover:text-white border border-slate-800 text-[11px] cursor-pointer">Espalda</button>
+                    <button type="button" onclick="seleccionarGrupoHevy('piernas', this)" class="btn-grupo-hevy px-3 py-1 rounded-lg bg-slate-900 text-slate-400 hover:text-white border border-slate-800 text-[11px] cursor-pointer">Piernas</button>
+                    <button type="button" onclick="seleccionarGrupoHevy('hombros', this)" class="btn-grupo-hevy px-3 py-1 rounded-lg bg-slate-900 text-slate-400 hover:text-white border border-slate-800 text-[11px] cursor-pointer">Hombros</button>
+                    <button type="button" onclick="seleccionarGrupoHevy('biceps', this)" class="btn-grupo-hevy px-3 py-1 rounded-lg bg-slate-900 text-slate-400 hover:text-white border border-slate-800 text-[11px] cursor-pointer">Bíceps</button>
+                    <button type="button" onclick="seleccionarGrupoHevy('triceps', this)" class="btn-grupo-hevy px-3 py-1 rounded-lg bg-slate-900 text-slate-400 hover:text-white border border-slate-800 text-[11px] cursor-pointer">Tríceps</button>
+                    <button type="button" onclick="seleccionarGrupoHevy('core', this)" class="btn-grupo-hevy px-3 py-1 rounded-lg bg-slate-900 text-slate-400 hover:text-white border border-slate-800 text-[11px] cursor-pointer">Abdomen / Core</button>
+                    <button type="button" onclick="seleccionarGrupoHevy('cardio', this)" class="btn-grupo-hevy px-3 py-1 rounded-lg bg-slate-900 text-slate-400 hover:text-white border border-slate-800 text-[11px] cursor-pointer">Cardio / Funcional</button>
+                </div>
+                <div id="gridCatalogoHevy" class="max-h-40 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 pr-1 pt-1"></div>
+            </div>
+
+            <!-- 3. Ejercicio elegido -->
+            <div class="grid grid-cols-2 lg:grid-cols-7 gap-3 items-end border-t border-slate-800 pt-4">
+                <div class="col-span-2">
+                    <label for="inputCustomNombreEj" class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Ejercicio Seleccionado o Libre</label>
+                    <input type="text" name="nombre_ejercicio" id="inputCustomNombreEj" required placeholder="Elegí arriba o escribí uno..." class="w-full px-3 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-white placeholder-slate-500">
+                </div>
+                <div>
+                    <label for="inputCustomSeries" class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Series</label>
+                    <input type="number" name="series" id="inputCustomSeries" value="3" min="1" max="8" required class="w-full px-3 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-white font-mono">
+                </div>
+                <div>
+                    <label for="inputCustomReps" class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Reps</label>
+                    <input type="text" name="repeticiones" id="inputCustomReps" value="10" required class="w-full px-3 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-white font-mono">
+                </div>
+                <div>
+                    <label for="inputCustomPeso" class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Kg (opcional)</label>
+                    <input type="text" name="peso" id="inputCustomPeso" placeholder="Kg" class="w-full px-3 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-white font-mono">
+                </div>
+                <div>
+                    <label for="rutinaDescanso" class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Descanso</label>
+                    <input type="text" name="descanso" id="rutinaDescanso" value="90s" class="w-full px-3 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-white font-mono">
+                </div>
+                <button type="submit" class="w-full py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-xl shadow transition cursor-pointer">
+                    <i class="fa-solid fa-plus mr-1"></i> Agregar
+                </button>
+            </div>
+        </form>
+
+        <div class="flex flex-wrap items-center gap-2 border-b border-slate-800 pb-3">
+            <button type="button" data-tab="socio" onclick="cambiarDestinoRutina('socio')" class="btn-tab-rutinas px-4 py-2 bg-blue-600 text-white font-bold text-xs rounded-xl cursor-pointer">Rutina del socio elegido</button>
+            <button type="button" data-tab="basica" onclick="cambiarDestinoRutina('basica')" class="btn-tab-rutinas px-4 py-2 bg-slate-800 text-slate-300 font-bold text-xs rounded-xl cursor-pointer">3 Rutinas Predefinidas</button>
+        </div>
+
+        <div id="listaRutinasSocios" class="space-y-4">
+            {% for rs in rutinas_socios %}
+                <div data-rutina="socio:{{ rs.socio_id }}" class="p-4 rounded-2xl bg-slate-950/90 border border-slate-800 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h5 class="font-extrabold text-white text-sm">{{ rs.socio.first_name }} {{ rs.socio.last_name }} <span class="text-xs font-mono text-slate-400">(DNI: {{ rs.socio.username }})</span></h5>
+                        <span class="text-[11px] text-blue-400 font-bold">{{ rs.nombre }}</span>
+                    </div>
+                    {% include 'includes/rutina_dias.html' with rutina=rs %}
+                </div>
+            {% endfor %}
+            <p id="sinRutinaSocio" class="text-center text-slate-500 text-xs py-6">Este socio todavía no tiene una rutina personalizada. Agregá el primer ejercicio arriba.</p>
+        </div>
+
+        <div id="listaRutinasBasicas" class="hidden space-y-4">
+            {% for rb in rutinas_basicas %}
+                <div data-rutina="basica:{{ rb.id }}" class="p-4 rounded-2xl bg-slate-950/90 border border-slate-800 space-y-3">
+                    <h5 class="font-extrabold text-white text-sm flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-blue-400"></span> {{ rb.nombre }}
+                    </h5>
+                    {% include 'includes/rutina_dias.html' with rutina=rb %}
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Editar un ejercicio -->
+<div id="{{ modal_editar_id }}" class="fixed inset-0 z-[60] hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <h3 class="font-bold text-white text-base">Editar Ejercicio de Rutina</h3>
+            <button type="button" onclick="document.getElementById('{{ modal_editar_id }}').classList.add('hidden')" class="text-slate-400 hover:text-white cursor-pointer" aria-label="Cerrar">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+        </div>
+        <form method="POST" action="{% url 'dashboard' %}" class="space-y-3 text-xs">
+            {% csrf_token %}
+            <input type="hidden" name="accion" value="{{ prefijo }}_editar_ejercicio_rutina">
+            <input type="hidden" name="ejercicio_id" id="staffEditEjId">
+            <div>
+                <label class="block text-slate-400 uppercase text-[10px] font-bold mb-1">Nombre del Ejercicio</label>
+                <input type="text" name="nombre_ejercicio" id="staffEditEjNombre" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-white">
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+                <div>
+                    <label class="block text-slate-400 uppercase text-[10px] font-bold mb-1">Series</label>
+                    <input type="number" name="series" id="staffEditEjSeries" min="1" max="8" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-white font-mono">
+                </div>
+                <div>
+                    <label class="block text-slate-400 uppercase text-[10px] font-bold mb-1">Repeticiones</label>
+                    <input type="text" name="repeticiones" id="staffEditEjReps" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-white">
+                </div>
+                <div>
+                    <label class="block text-slate-400 uppercase text-[10px] font-bold mb-1">Descanso</label>
+                    <input type="text" name="descanso" id="staffEditEjDescanso" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-white font-mono">
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-3 border-t border-slate-800">
+                <button type="button" onclick="document.getElementById('{{ modal_editar_id }}').classList.add('hidden')" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold rounded-xl cursor-pointer">Cancelar</button>
+                <button type="submit" class="px-5 py-2 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-xl shadow cursor-pointer">Guardar Cambios</button>
+            </div>
+        </form>
+    </div>
+</div>

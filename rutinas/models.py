@@ -1,3 +1,5 @@
+import re
+
 from django.db import models
 from django.conf import settings
 
@@ -21,6 +23,18 @@ class DiaEntrenamiento(models.Model):
     enfoque = models.CharField(max_length=100)     # Pecho / Tríceps, Piernas, Descanso, etc.
     class Meta:
         ordering = ['numero_dia']
+
+    _PREFIJO = re.compile(r'^\s*d[ií]a\s*(\d+)\s*[-–—:]?\s*', re.IGNORECASE)
+
+    @property
+    def numero(self):
+        """Número de día; los cargados antes lo tienen solo en el nombre ("Día 2 - Piernas")."""
+        encontrado = self._PREFIJO.match(self.nombre_dia)
+        return int(encontrado.group(1)) if encontrado else self.numero_dia
+
+    @property
+    def titulo(self):
+        return self._PREFIJO.sub('', self.nombre_dia).strip()
     def __str__(self):
         return f"{self.nombre_dia} - {self.enfoque}"
 

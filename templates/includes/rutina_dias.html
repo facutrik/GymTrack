@@ -1,0 +1,34 @@
+{% comment %}Días y ejercicios de una rutina, con editar y eliminar (lo usa modal_rutinas.html).{% endcomment %}
+<div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+    {% for d in rutina.dias.all %}
+        <div data-dia="{{ d.numero }}" data-titulo="{{ d.titulo }}" class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 space-y-1.5">
+            <span class="text-[11px] font-bold text-blue-400 block">{{ d.nombre_dia }}</span>
+            {% for ej in d.ejercicios.all %}
+                <div class="flex items-center justify-between gap-2 text-[11px] text-slate-300 border-t border-slate-800/70 pt-1.5">
+                    <span class="truncate" title="{{ ej.nombre }}">{{ ej.nombre }} <strong class="text-white">({{ ej.series }}×{{ ej.repeticiones }})</strong></span>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" onclick="abrirModalEditarEjercicioStaff(this)"
+                                data-modal="{{ modal_editar_id }}" data-id="{{ ej.id }}" data-nombre="{{ ej.nombre }}"
+                                data-series="{{ ej.series }}" data-reps="{{ ej.repeticiones }}" data-descanso="{{ ej.descanso|default:'90s' }}"
+                                class="btn-accion btn-accion--editar btn-accion--icono" title="Editar" aria-label="Editar">
+                            <i class="fa-regular fa-pen-to-square"></i>
+                        </button>
+                        <form method="POST" action="{% url 'dashboard' %}" class="inline"
+                              data-confirmar="¿Querés quitar {{ ej.nombre }} de la rutina?"
+                              data-confirmar-titulo="Eliminar ejercicio"
+                              data-confirmar-boton="Sí, eliminar">
+                            {% csrf_token %}
+                            <input type="hidden" name="accion" value="{{ prefijo }}_eliminar_ejercicio_rutina">
+                            <input type="hidden" name="ejercicio_id" value="{{ ej.id }}">
+                            <button type="submit" class="btn-accion btn-accion--peligro btn-accion--icono" title="Eliminar" aria-label="Eliminar">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% empty %}
+        <p class="text-slate-500 text-xs">Sin días cargados.</p>
+    {% endfor %}
+</div>

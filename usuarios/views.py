@@ -21,6 +21,7 @@ from socios.models import Socio
 from pagos.models import Pago, SolicitudArrepentimiento
 from pagos.cobros import ACCIONES_COBRO, contexto_cobro, registrar_cobro
 from rutinas.models import Rutina, DiaEntrenamiento, Ejercicio
+from rutinas.staff import contexto_rutinas, procesar_rutinas
 from rutinas.views import obtener_recordatorios
 
 
@@ -60,56 +61,10 @@ def dashboard(request):
             registrar_cobro(request, hoy)
             return redirect('dashboard')
 
-        if request.method == 'POST' and request.POST.get('accion') == 'admin_agregar_ejercicio_rutina':
-            destino = request.POST.get('destino')
-            dia_nombre = request.POST.get('nombre_dia', 'Día 1').strip()
-            nombre_ej = request.POST.get('nombre_ejercicio', '').strip()
-            series_num = int(request.POST.get('series') or 3)
-            reps_txt = request.POST.get('repeticiones', '8-12 reps').strip()
-            descanso_txt = request.POST.get('descanso', '90s').strip()
-
-            if destino == 'basica':
-                rutina_id = request.POST.get('rutina_basica_id')
-                rutina_obj = get_object_or_404(Rutina, id=rutina_id)
-            else:
-                socio_user_id = request.POST.get('socio_usuario_id')
-                socio_user = get_object_or_404(Usuario, id=socio_user_id)
-                rutina_obj, _ = Rutina.objects.get_or_create(
-                    socio=socio_user,
-                    tipo='gimnasio',
-                    defaults={'nombre': f'Rutina Personalizada - {socio_user.first_name or socio_user.username}'}
-                )
-
-            dia_obj, _ = DiaEntrenamiento.objects.get_or_create(
-                rutina=rutina_obj,
-                nombre_dia=dia_nombre
-            )
-            Ejercicio.objects.create(
-                dia=dia_obj,
-                nombre=nombre_ej,
-                series=series_num,
-                repeticiones=reps_txt,
-                descanso=descanso_txt
-            )
-            messages.success(request, f"Ejercicio '{nombre_ej}' guardado en {rutina_obj.nombre} ({dia_nombre}).")
-            return redirect('dashboard')
-
-        if request.method == 'POST' and request.POST.get('accion') == 'admin_editar_ejercicio_rutina':
-            ej_id = request.POST.get('ejercicio_id')
-            ej_obj = get_object_or_404(Ejercicio, id=ej_id)
-            ej_obj.nombre = request.POST.get('nombre_ejercicio', ej_obj.nombre).strip()
-            ej_obj.series = int(request.POST.get('series') or ej_obj.series)
-            ej_obj.repeticiones = request.POST.get('repeticiones', ej_obj.repeticiones).strip()
-            ej_obj.descanso = request.POST.get('descanso', ej_obj.descanso).strip()
-            ej_obj.save()
-            messages.success(request, f"Ejercicio '{ej_obj.nombre}' actualizado.")
-            return redirect('dashboard')
-
-        if request.method == 'POST' and request.POST.get('accion') == 'admin_eliminar_ejercicio_rutina':
-            ej_id = request.POST.get('ejercicio_id')
-            Ejercicio.objects.filter(id=ej_id).delete()
-            messages.success(request, "Ejercicio eliminado de la rutina.")
-            return redirect('dashboard')
+        # GESTIÓN DE RUTINAS (rutinas/staff.py)
+        respuesta = procesar_rutinas(request, 'admin')
+        if respuesta:
+            return respuesta
 
         inicio_mes = timezone.make_aware(
             datetime(hoy.year, hoy.month, 1, 0, 0, 0)
@@ -160,12 +115,7 @@ def dashboard(request):
             ).order_by('first_name'),
             'planes_select': Plan.objects.all().order_by('precio'),
             **contexto_cobro(hoy),
-            'rutinas_basicas_admin': Rutina.objects.filter(
-                nombre__in=['Adaptación', 'Hipertrofia', 'Fuerza'], tipo='gimnasio'
-            ).prefetch_related('dias__ejercicios').order_by('id'),
-            'rutinas_socios_admin': Rutina.objects.filter(tipo='gimnasio').exclude(
-                nombre__in=['Adaptación', 'Hipertrofia', 'Fuerza']
-            ).select_related('socio').prefetch_related('dias__ejercicios'),
+            **contexto_rutinas(),
         }
         return render(request, 'admin/dashboard.html', context)
 
@@ -321,57 +271,10 @@ def dashboard(request):
                     messages.info(request, f"No se encontró ningún turno activo para {profe_obj.first_name}.")
             return redirect('dashboard')
 
-        # H. GESTIÓN COMPLETA DE RUTINAS (3 BÁSICAS + PERSONALIZADAS SOCIOS)
-        if request.method == 'POST' and request.POST.get('accion') == 'empleado_agregar_ejercicio_rutina':
-            destino = request.POST.get('destino', 'socio')
-            dia_nombre = request.POST.get('nombre_dia', 'Día 1').strip()
-            nombre_ej = request.POST.get('nombre_ejercicio', '').strip()
-            series_num = int(request.POST.get('series') or 3)
-            reps_txt = request.POST.get('repeticiones', '8-12 reps').strip()
-            descanso_txt = request.POST.get('descanso', '90s').strip()
-
-            if destino == 'basica':
-                rutina_id = request.POST.get('rutina_basica_id')
-                rutina_obj = get_object_or_404(Rutina, id=rutina_id)
-            else:
-                socio_user_id = request.POST.get('socio_usuario_id')
-                socio_user = get_object_or_404(Usuario, id=socio_user_id)
-                rutina_obj, _ = Rutina.objects.get_or_create(
-                    socio=socio_user,
-                    tipo='gimnasio',
-                    defaults={'nombre': f'Plan Personalizado - {socio_user.first_name or socio_user.username}'}
-                )
-
-            dia_obj, _ = DiaEntrenamiento.objects.get_or_create(
-                rutina=rutina_obj,
-                nombre_dia=dia_nombre
-            )
-            Ejercicio.objects.create(
-                dia=dia_obj,
-                nombre=nombre_ej,
-                series=series_num,
-                repeticiones=reps_txt,
-                descanso=descanso_txt
-            )
-            messages.success(request, f"Ejercicio '{nombre_ej}' guardado en {rutina_obj.nombre} ({dia_nombre}).")
-            return redirect('dashboard')
-
-        if request.method == 'POST' and request.POST.get('accion') == 'empleado_editar_ejercicio_rutina':
-            ej_id = request.POST.get('ejercicio_id')
-            ej_obj = get_object_or_404(Ejercicio, id=ej_id)
-            ej_obj.nombre = request.POST.get('nombre_ejercicio', ej_obj.nombre).strip()
-            ej_obj.series = int(request.POST.get('series') or ej_obj.series)
-            ej_obj.repeticiones = request.POST.get('repeticiones', ej_obj.repeticiones).strip()
-            ej_obj.descanso = request.POST.get('descanso', ej_obj.descanso).strip()
-            ej_obj.save()
-            messages.success(request, f"Ejercicio '{ej_obj.nombre}' actualizado.")
-            return redirect('dashboard')
-
-        if request.method == 'POST' and request.POST.get('accion') == 'empleado_eliminar_ejercicio_rutina':
-            ej_id = request.POST.get('ejercicio_id')
-            Ejercicio.objects.filter(id=ej_id).delete()
-            messages.success(request, "Ejercicio eliminado de la rutina.")
-            return redirect('dashboard')
+        # GESTIÓN DE RUTINAS (rutinas/staff.py)
+        respuesta = procesar_rutinas(request, 'empleado')
+        if respuesta:
+            return respuesta
 
         # D. CARDS DE PROFESORES
         profesores_datos_info = [
@@ -502,13 +405,7 @@ def dashboard(request):
             'profesores_cards': profesores_cards,
             'planes_select': Plan.objects.all().order_by('precio'),
             **contexto_cobro(hoy),
-            'socios_usuarios_lista': Usuario.objects.filter(rol='socio', is_active=True).order_by('first_name', 'last_name'),
-            'rutinas_basicas_empleado': Rutina.objects.filter(
-                nombre__in=['Adaptación', 'Hipertrofia', 'Fuerza'], tipo='gimnasio'
-            ).prefetch_related('dias__ejercicios').order_by('id'),
-            'rutinas_asignadas_empleado': Rutina.objects.filter(tipo='gimnasio').exclude(
-                nombre__in=['Adaptación', 'Hipertrofia', 'Fuerza']
-            ).select_related('socio').prefetch_related('dias__ejercicios'),
+            **contexto_rutinas(),
             'ultimos_cobros': ultimos_cobros,
             'perfil_socio_acceso': perfil_socio_acceso,
         }
