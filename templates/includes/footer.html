@@ -1,7 +1,7 @@
 {% load static %}
 {% comment %}
     Footer de todo el sitio (público, socio, empleado y admin) con los textos legales.
-    Los datos del gimnasio (razón social, CUIT, domicilio, contacto) salen de settings.DATOS_GIMNASIO.
+    Los datos del gimnasio (razón social y contacto) salen de settings.DATOS_GIMNASIO.
 {% endcomment %}
 <footer class="bg-slate-900 border-t border-slate-800 text-slate-500 py-6 text-xs mt-auto">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
@@ -11,7 +11,6 @@
                  class="h-12 w-auto shrink-0 object-contain opacity-95 drop-shadow-[0_2px_10px_rgba(63,81,214,0.4)]">
             <div class="leading-relaxed">
                 <p class="text-slate-300 font-semibold">© 2026 {{ gimnasio.razon_social }}</p>
-                <p class="text-[11px] text-slate-500">CUIT {{ gimnasio.cuit }} · {{ gimnasio.domicilio }}</p>
             </div>
         </div>
 
@@ -48,7 +47,7 @@
             <p class="text-slate-500">Última actualización: {{ gimnasio.terminos_actualizados }}</p>
 
             <p><strong class="text-white">1. Prestador del servicio.</strong> Los servicios del gimnasio {{ gimnasio.nombre_fantasia }} son prestados por
-                <strong class="text-white">{{ gimnasio.razon_social }}</strong>, CUIT {{ gimnasio.cuit }}, con domicilio en {{ gimnasio.domicilio }}.
+                <strong class="text-white">{{ gimnasio.razon_social }}</strong>.
                 Contacto: {{ gimnasio.email }} · {{ gimnasio.telefono }} · Atención: {{ gimnasio.horario_atencion }}.
                 GYMtrack es el sistema de gestión que utiliza el gimnasio.</p>
 
@@ -107,7 +106,7 @@
         <div class="p-6 overflow-y-auto space-y-4 text-xs text-slate-300 leading-relaxed">
             <p class="text-slate-500">Última actualización: {{ gimnasio.terminos_actualizados }}</p>
 
-            <p><strong class="text-white">1. Responsable de los datos.</strong> {{ gimnasio.razon_social }} (CUIT {{ gimnasio.cuit }}), con domicilio en {{ gimnasio.domicilio }},
+            <p><strong class="text-white">1. Responsable de los datos.</strong> {{ gimnasio.razon_social }}
                 es responsable de la base de datos de socios y personal, en los términos de la Ley N.º 25.326 de Protección de los Datos Personales.
                 Inscripción en el Registro Nacional de Bases de Datos: {{ gimnasio.registro_base_datos }}.</p>
 

@@ -26,6 +26,9 @@ def _formatear_ars(valor):
     )
 
 
+DIAS_CAJA_RECEPCION = 7
+
+
 def _pagos_ultimos_dias(dias, hoy):
     """Cobros confirmados de los últimos `dias` días contando hoy, y la fecha desde la que se cuentan."""
     desde = hoy - timedelta(days=dias - 1)
@@ -140,6 +143,12 @@ def _pagos(request, url_pagos, roles):
             | Q(socio__usuario__first_name__icontains=query)
             | Q(socio__usuario__last_name__icontains=query)
         )
+    # Recepción solo ve la caja de la última semana; el reporte completo es del administrador
+    ve_todo = user.is_superuser or getattr(user, 'rol', None) == 'admin'
+    if not ve_todo:
+        mes_filtro, anio_filtro = 'todos', 'todos'
+        inicio_visible = timezone.make_aware(datetime.combine(hoy - timedelta(days=DIAS_CAJA_RECEPCION - 1), time.min))
+        pagos_qs = pagos_qs.filter(fecha_pago__gte=inicio_visible)
     if mes_filtro.isdigit():
         pagos_qs = pagos_qs.filter(fecha_pago__month=int(mes_filtro))
     if anio_filtro.isdigit():
@@ -155,11 +164,15 @@ def _pagos(request, url_pagos, roles):
 
     # Las tarjetas muestran períodos fijos hasta hoy; los filtros solo afectan a la tabla
     pagos_semana, desde_semana = _pagos_ultimos_dias(7, hoy)
-    pagos_mes, desde_mes = _pagos_ultimos_dias(30, hoy)
-    pagos_anio, desde_anio = _pagos_ultimos_dias(365, hoy)
+    dias_resumen = 30 if ve_todo else DIAS_CAJA_RECEPCION
+    pagos_mes, desde_mes = _pagos_ultimos_dias(dias_resumen, hoy)
+    # El total anual ni siquiera se calcula para quien no puede verlo
+    pagos_anio, desde_anio = _pagos_ultimos_dias(365, hoy) if ve_todo else (Pago.objects.none(), None)
 
     context = {
         'url_pagos': url_pagos,
+        've_todo': ve_todo,
+        'dias_resumen': dias_resumen,
         'pagos': pagos_qs,
         'pagos_pendientes': Pago.objects.pendientes().select_related('socio__usuario', 'plan').order_by('fecha_pago'),
         'solicitudes_pendientes': SolicitudArrepentimiento.objects.filter(
@@ -186,7 +199,8 @@ def _pagos(request, url_pagos, roles):
         'anio_seleccionado': anio_filtro,
         'medio_seleccionado': medio_filtro,
         'query': query,
-        'hay_filtros': bool(query) or mes_filtro != 'todos' or medio_filtro != 'todos' or anio_filtro != str(hoy.year),
+        'hay_filtros': bool(query) or medio_filtro != 'todos'
+        or (ve_todo and (mes_filtro != 'todos' or anio_filtro != str(hoy.year))),
         **contexto_cobro(hoy),
     }
     return render(request, 'compartido/pagos.html', context)

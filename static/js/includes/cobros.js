@@ -49,7 +49,7 @@ function actualizarSelectorPaseUnificado() {
 function descripcionDelPlan(nombre) {
     const n = nombre.toLowerCase();
     if (n.includes('pilates')) return 'Clases de Pilates Reformer con reserva previa (Lun 9-11hs, Mié 11-13hs o Vie 16-18hs).';
-    if (n.includes('clase')) return 'Incluye Funcional (L/M/V 18hs), Spinning (L/M/V 19hs), Abdominales (L/M/V 20hs), Funcional+Cardio (M/J 18hs) y Zumba (L/M/J 19hs).';
+    if (n.includes('clase')) return 'Incluye Funcional (L/M/V 18hs), Spinning (L/M/V 19hs), Abdominales (L/M/V 20hs), Cardio (M/J 18hs) y Zumba (L/M/J 19hs).';
     if (n.includes('familiar')) return 'Promoción válida a partir de 3 integrantes del grupo familiar abonando el mismo día ($50.000 c/u).';
     if (n.includes('musculaci')) return 'Acceso libre a sala de Musculación + todas las Clases grupales incluidas durante 30 días.';
     return 'Pase mensual habilitado por 30 días corridos desde la fecha de cobro.';

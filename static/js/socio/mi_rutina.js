@@ -241,7 +241,7 @@ async function finalizarYGuardarRutina() {
 
     aplicarRecordatoriosUltimaSesion();
     limpiarInputsHevy();
-    reiniciarChecksHevy(false); // el volumen y las series quedan a la vista hasta volver a iniciar
+    reiniciarChecksHevy(false); // el peso total y las series quedan a la vista hasta volver a iniciar
     reiniciarTimerHevy();
     mostrarAvisoRutina('exito', '¡Rutina guardada!', 'La próxima vez que la inicies verás el último peso y repeticiones como recordatorio.');
 }
@@ -343,17 +343,16 @@ function toggleSerieHevy(btn, segundosDescanso) {
 }
 
 function recalcularHevy() {
-    let volumen = 0;
+    let pesoTotal = 0; // suma del peso de cada serie marcada (sin multiplicar por las repeticiones)
     let seriesOk = 0;
     document.querySelectorAll('.set-row.completed').forEach(row => {
         seriesOk++;
         const kg = parseFloat(row.querySelector('.hevy-kg')?.value || 0);
-        const reps = parseFloat(row.querySelector('.hevy-reps')?.value || 0);
-        volumen += (kg * reps);
+        pesoTotal += kg;
     });
     const volEl = document.getElementById('hevyVolumenTotal');
     const serEl = document.getElementById('hevySeriesCompletadas');
-    if (volEl) volEl.textContent = volumen.toLocaleString('es-AR') + ' kg';
+    if (volEl) volEl.textContent = pesoTotal.toLocaleString('es-AR') + ' kg';
     if (serEl) serEl.textContent = seriesOk;
 }
 

@@ -13,7 +13,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
                 <h1 class="text-3xl font-extrabold text-white tracking-tight">Pagos y Caja</h1>
-                <p class="text-slate-400 text-sm mt-1">Cobros en efectivo o transferencia, recaudación y comprobantes registrados.</p>
+                <p class="text-slate-400 text-sm mt-1">{% if ve_todo %}Cobros en efectivo o transferencia, recaudación y comprobantes registrados.{% else %}Cobros y comprobantes de los últimos {{ dias_resumen }} días.{% endif %}</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
                 <button type="button" onclick="window.print()" class="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold rounded-xl transition flex items-center gap-2 cursor-pointer">
@@ -29,7 +29,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 sm:col-span-2">
                 <div class="flex items-center justify-between">
-                    <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total últimos 30 días</span>
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total últimos {{ dias_resumen }} días</span>
                     <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
                 </div>
                 <p class="text-3xl font-black text-emerald-400 font-mono mt-3 break-words">${{ total_mes }}</p>
@@ -41,7 +41,7 @@
                     <span class="text-emerald-400 text-lg"><i class="fa-solid fa-money-bill-wave"></i></span>
                 </div>
                 <p class="text-3xl font-black text-white font-mono mt-3 break-words">${{ total_efectivo }}</p>
-                <p class="text-xs text-slate-500 mt-1">Caja física · últimos 30 días</p>
+                <p class="text-xs text-slate-500 mt-1">Caja física · últimos {{ dias_resumen }} días</p>
             </div>
             <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-5">
                 <div class="flex items-center justify-between">
@@ -49,8 +49,9 @@
                     <span class="text-blue-400 text-lg"><i class="fa-solid fa-building-columns"></i></span>
                 </div>
                 <p class="text-3xl font-black text-white font-mono mt-3 break-words">${{ total_transferencia }}</p>
-                <p class="text-xs text-slate-500 mt-1">Bancos / Alias / MP · últimos 30 días</p>
+                <p class="text-xs text-slate-500 mt-1">Bancos / Alias / MP · últimos {{ dias_resumen }} días</p>
             </div>
+            {% if ve_todo %}
             <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 lg:col-span-2">
                 <div class="flex items-center justify-between">
                     <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Ingresos última semana</span>
@@ -67,6 +68,7 @@
                 <p class="text-3xl font-black text-white font-mono mt-3 break-words">${{ total_anio }}</p>
                 <p class="text-xs text-slate-500 mt-1">{{ cobros_anio }} cobros · del {{ desde_anio|date:"d/m/Y" }} al {{ hasta|date:"d/m/Y" }}</p>
             </div>
+            {% endif %}
         </div>
 
         <!-- PAGOS HECHOS POR SOCIOS DESDE LA WEB (se activan al confirmarlos) -->
@@ -221,6 +223,7 @@
                     <input type="text" name="q" value="{{ query }}" placeholder="Buscar por DNI o nombre del socio..."
                            class="w-full pl-9 pr-4 py-2.5 bg-slate-950 border border-slate-800 focus:border-blue-500 focus:outline-none rounded-xl text-white placeholder-slate-500">
                 </div>
+                {% if ve_todo %}
                 <select name="mes" class="bg-slate-950 border border-slate-800 focus:border-blue-500 focus:outline-none rounded-xl px-3.5 py-2.5 text-slate-300">
                     <option value="todos">Todos los meses</option>
                     {% for valor, nombre in meses %}
@@ -233,6 +236,7 @@
                         <option value="{{ anio }}" {% if anio_seleccionado == anio %}selected{% endif %}>{{ anio }}</option>
                     {% endfor %}
                 </select>
+                {% endif %}
                 <select name="medio" class="bg-slate-950 border border-slate-800 focus:border-blue-500 focus:outline-none rounded-xl px-3.5 py-2.5 text-slate-300">
                     <option value="todos" {% if medio_seleccionado == 'todos' %}selected{% endif %}>Todos los medios</option>
                     <option value="efectivo" {% if medio_seleccionado == 'efectivo' %}selected{% endif %}>Efectivo</option>

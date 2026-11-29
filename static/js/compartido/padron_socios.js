@@ -7,7 +7,7 @@ const INFO_PASES_ALTA = {
             <p class="mb-1 text-slate-300">Incluye acceso a todas las clases grupales:</p>
             <ul class="list-disc list-inside space-y-0.5 text-slate-400">
                 <li><strong class="text-slate-200">Lun, Mié y Vie:</strong> 18hs Funcional • 19hs Spinning • 20hs Abdominales</li>
-                <li><strong class="text-slate-200">Mar y Jue:</strong> 18hs Funcional + Cardio</li>
+                <li><strong class="text-slate-200">Mar y Jue:</strong> 18hs Cardio</li>
                 <li><strong class="text-slate-200">Lun, Mar y Jue:</strong> 19hs Zumba</li>
             </ul>
         `,

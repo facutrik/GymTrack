@@ -983,7 +983,7 @@ def admin_membresias(request):
             elif 'pilates' in nom and '3' in nom:
                 p.descripcion_mostrar = "Con reserva previa en turnos disponibles (Lun 9-11hs, Mié 11-13hs o Vie 16-18hs)."
             elif 'clase' in nom:
-                p.descripcion_mostrar = "Acceso a todas las clases grupales: Funcional (L/M/V 18hs), Spinning (L/M/V 19hs), Abdominales (L/M/V 20hs), Funcional+Cardio (M/J 18hs) y Zumba (L/M/J 19hs)."
+                p.descripcion_mostrar = "Acceso a todas las clases grupales: Funcional (L/M/V 18hs), Spinning (L/M/V 19hs), Abdominales (L/M/V 20hs), Cardio (M/J 18hs) y Zumba (L/M/J 19hs)."
             elif 'familiar' in nom:
                 p.descripcion_mostrar = "Válido a partir de 3 integrantes del grupo familiar abonando el mismo día."
             elif 'estudiantil' in nom:

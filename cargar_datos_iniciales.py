@@ -82,7 +82,7 @@ actividades_datos = [
     ("Funcional", "Lunes, Miércoles y Viernes 18:00 hs (Prof. Imanol Uzuriaga).", True),
     ("Spinning", "Lunes, Miércoles y Viernes 19:00 hs (Prof. Julia Tramonti).", True),
     ("Abdominales", "Lunes, Miércoles y Viernes 20:00 hs (Prof. Julia Tramonti).", True),
-    ("Funcional + Cardio", "Martes y Jueves 18:00 hs (Prof. Imanol Uzuriaga).", True),
+    ("Cardio", "Martes y Jueves 18:00 hs (Prof. Imanol Uzuriaga).", True),
     ("Zumba", "Lunes, Martes y Jueves 19:00 hs (Prof. Victoria Bargas).", True),
     ("Pilates", "Lun 9-11hs, Mié 11-13hs, Vie 16-18hs (Prof. Andrea Adalid).", True),
 ]
