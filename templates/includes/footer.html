@@ -1,7 +1,8 @@
 {% load static %}
 {% comment %}
     Footer de todo el sitio (público, socio, empleado y admin) con los textos legales.
-    Los datos del gimnasio (razón social y contacto) salen de settings.DATOS_GIMNASIO.
+    En el portal público (portada y visitantes sin sesión) habla GymTrack, la plataforma.
+    Con la sesión iniciada habla el gimnasio, con los datos de settings.DATOS_GIMNASIO.
 {% endcomment %}
 <footer class="bg-slate-900 border-t border-slate-800 text-slate-500 py-6 text-xs mt-auto">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
@@ -10,7 +11,7 @@
             <img src="{% static 'img/logo-gymtrack.svg' %}" alt="Isotipo GT"
                  class="h-12 w-auto shrink-0 object-contain opacity-95 drop-shadow-[0_2px_10px_rgba(63,81,214,0.4)]">
             <div class="leading-relaxed">
-                <p class="text-slate-300 font-semibold">© 2026 {{ gimnasio.razon_social }}</p>
+                <p class="text-slate-300 font-semibold">© 2026 {% if portal_publico or not user.is_authenticated %}GymTrack{% else %}{{ gimnasio.razon_social }}{% endif %}</p>
             </div>
         </div>
 
@@ -46,6 +47,21 @@
         <div class="p-6 overflow-y-auto space-y-4 text-xs text-slate-300 leading-relaxed">
             <p class="text-slate-500">Última actualización: {{ gimnasio.terminos_actualizados }}</p>
 
+            {% if portal_publico or not user.is_authenticated %}
+            <p><strong class="text-white">1. Qué es GymTrack.</strong> GymTrack es una plataforma web de gestión para gimnasios y centros deportivos. Contacto: {{ gimnasio.email }}.</p>
+
+            <p><strong class="text-white">2. Portal público.</strong> Esta portada es informativa. Las condiciones de cada plan de la plataforma se acuerdan con el gimnasio que la contrata.</p>
+
+            <p><strong class="text-white">3. Cuentas de acceso.</strong> Las cuentas las crea cada gimnasio para su personal y sus socios, y son personales e intransferibles. Los servicios deportivos, sus precios y sus condiciones corresponden a cada gimnasio y se informan dentro del sistema al iniciar sesión.</p>
+
+            <p><strong class="text-white">4. Uso adecuado.</strong> No está permitido intentar acceder a cuentas ajenas, alterar el funcionamiento del sistema ni usarlo con fines ilícitos.</p>
+
+            <p><strong class="text-white">5. Propiedad intelectual.</strong> La marca, el diseño y el software de GymTrack no pueden copiarse ni reutilizarse sin autorización.</p>
+
+            <p><strong class="text-white">6. Derecho de arrepentimiento.</strong> Si contrataste a distancia, podés revocar la contratación dentro de los 10 días corridos, sin costo ni necesidad de explicar el motivo (art. 34 de la Ley 24.240 y art. 1110 del Código Civil y Comercial), usando el <a href="{% url 'arrepentimiento' %}" class="text-blue-400 hover:text-blue-300 underline">Botón de Arrepentimiento</a>.</p>
+
+            <p><strong class="text-white">7. Reclamos.</strong> Podés escribir a {{ gimnasio.email }} o recurrir a <a href="https://www.argentina.gob.ar/produccion/defensadelconsumidor" target="_blank" rel="noopener" class="text-blue-400 hover:text-blue-300 underline">Defensa de las y los Consumidores</a>. Se aplica la legislación argentina.</p>
+            {% else %}
             <p><strong class="text-white">1. Prestador del servicio.</strong> Los servicios del gimnasio {{ gimnasio.nombre_fantasia }} son prestados por
                 <strong class="text-white">{{ gimnasio.razon_social }}</strong>.
                 Contacto: {{ gimnasio.email }} · {{ gimnasio.telefono }} · Atención: {{ gimnasio.horario_atencion }}.
@@ -83,6 +99,7 @@
             <p><strong class="text-white">10. Reclamos.</strong> Podés hacer cualquier reclamo en recepción o a {{ gimnasio.email }}. También podés recurrir a
                 <a href="https://www.argentina.gob.ar/produccion/defensadelconsumidor" target="_blank" rel="noopener" class="text-blue-400 hover:text-blue-300 underline">Defensa de las y los Consumidores</a>.
                 Se aplica la legislación argentina, sin perjuicio de los derechos que te reconoce la Ley 24.240 de Defensa del Consumidor.</p>
+            {% endif %}
         </div>
         <div class="px-6 py-4 border-t border-slate-800 flex justify-end">
             <button type="button" onclick="cerrarModalLegalGlobal('modal-terminos-global')" class="px-5 py-2 bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs rounded-xl transition cursor-pointer">
@@ -106,6 +123,19 @@
         <div class="p-6 overflow-y-auto space-y-4 text-xs text-slate-300 leading-relaxed">
             <p class="text-slate-500">Última actualización: {{ gimnasio.terminos_actualizados }}</p>
 
+            {% if portal_publico or not user.is_authenticated %}
+            <p><strong class="text-white">1. Responsable de los datos.</strong> GymTrack es responsable de los datos que se envían desde este portal público. Los datos de socios y personal pertenecen a cada gimnasio, que es responsable de ellos; GymTrack los procesa por su cuenta, en los términos de la Ley N.º 25.326 de Protección de los Datos Personales.</p>
+
+            <p><strong class="text-white">2. Qué datos guardamos.</strong> Navegar la portada no requiere registrarse. Si usás el Botón de Arrepentimiento guardamos nombre, DNI, email, teléfono, número de recibo y motivo. Para iniciar sesión y proteger los formularios se usan cookies técnicas.</p>
+
+            <p><strong class="text-white">3. Para qué los usamos.</strong> Solo para responder tus solicitudes y permitir el funcionamiento del sistema.</p>
+
+            <p><strong class="text-white">4. Con quién los compartimos.</strong> No vendemos ni cedemos datos a terceros, salvo al gimnasio que corresponde a la solicitud, por obligación legal o por requerimiento de autoridad competente.</p>
+
+            <p><strong class="text-white">5. Seguridad.</strong> Las contraseñas se guardan con un hash irreversible y cada rol accede solo a la información que necesita (art. 9 de la Ley 25.326).</p>
+
+            <p><strong class="text-white">6. Tus derechos.</strong> Podés pedir acceder a tus datos, rectificarlos, actualizarlos o suprimirlos escribiendo a {{ gimnasio.email }}. Respondemos los pedidos de acceso dentro de los 10 días corridos y los de rectificación, actualización o supresión dentro de los 5 días hábiles (arts. 14 y 16 de la Ley 25.326).</p>
+            {% else %}
             <p><strong class="text-white">1. Responsable de los datos.</strong> {{ gimnasio.razon_social }}
                 es responsable de la base de datos de socios y personal, en los términos de la Ley N.º 25.326 de Protección de los Datos Personales.
                 Inscripción en el Registro Nacional de Bases de Datos: {{ gimnasio.registro_base_datos }}.</p>
@@ -126,6 +156,7 @@
                 {{ gimnasio.email }}. Nombre, email y teléfono también los podés corregir desde "Mi perfil". Respondemos los pedidos de acceso dentro de los
                 10 días corridos y los de rectificación, actualización o supresión dentro de los 5 días hábiles (arts. 14 y 16 de la Ley 25.326).
                 La supresión no procede si hay una obligación legal de conservar el dato (por ejemplo, registros contables de pagos).</p>
+            {% endif %}
 
             <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-2 text-[11px] text-slate-400">
                 <p>El titular de los datos personales tiene la facultad de ejercer el derecho de acceso a los mismos en forma gratuita a intervalos no inferiores
