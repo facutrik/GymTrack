@@ -104,7 +104,7 @@ def dashboard(request):
 
 
         context = {
-            'total_socios': Usuario.objects.filter(rol='socio').count(),
+            'total_socios': Usuario.objects.filter(rol='socio', is_superuser=False).count(),
             'total_empleados': Usuario.objects.filter(
                 rol__in=['recepcion', 'entrenador', 'empleado']
             ).count(),
@@ -113,7 +113,7 @@ def dashboard(request):
             'pagos_por_confirmar': Pago.objects.pendientes().count(),
             'arrepentimientos_pendientes': SolicitudArrepentimiento.objects.filter(estado='pendiente').count(),
             'socios_select': Usuario.objects.filter(
-                rol='socio', is_active=True
+                rol='socio', is_active=True, is_superuser=False
             ).order_by('first_name'),
             'planes_select': Plan.objects.all().order_by('precio'),
             **contexto_cobro(hoy),
@@ -404,7 +404,7 @@ def dashboard(request):
             'ultimas_asistencias': ultimas_asistencias,
             'historial_asistencias_completo': historial_asistencias_completo,
             'meses_asistencias': meses_asistencias,
-            'total_socios': Usuario.objects.filter(rol='socio').count(),
+            'total_socios': Usuario.objects.filter(rol='socio', is_superuser=False).count(),
             'total_actividades': total_actividades,
             'disciplinas_detalle': disciplinas_detalle,
             'profesores_cards': profesores_cards,

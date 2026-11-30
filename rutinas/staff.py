@@ -108,6 +108,6 @@ def contexto_rutinas():
                                          .prefetch_related('dias__ejercicios').order_by('id'),
         'rutinas_socios': Rutina.objects.filter(tipo='gimnasio').exclude(nombre__in=RUTINAS_BASE)
                                         .select_related('socio').prefetch_related('dias__ejercicios'),
-        'socios_rutina': Usuario.objects.filter(rol='socio', is_active=True).order_by('first_name', 'last_name'),
+        'socios_rutina': Usuario.objects.filter(rol='socio', is_active=True, is_superuser=False).order_by('first_name', 'last_name'),
         'dias_rutina': range(1, DIAS_POR_RUTINA + 1),
     }
