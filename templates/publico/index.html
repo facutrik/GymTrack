@@ -55,7 +55,7 @@
                     <a href="#sobre-nosotros" class="hidden md:block text-sm font-medium text-slate-300 hover:text-white transition">Experiencia Digital</a>
                     <a href="#actividades-membresias" class="hidden md:block text-sm font-medium text-slate-300 hover:text-white transition">Funcionalidades</a>
                     <a href="#planes" class="hidden md:block text-sm font-medium text-slate-300 hover:text-white transition">Planes</a>
-                    <a href="#clientes" class="hidden md:block text-sm font-medium text-slate-300 hover:text-white transition">Gimnasios</a>
+                    <a href="#clientes" class="hidden md:block text-sm font-medium text-slate-300 hover:text-white transition">Centros</a>
                     <a href="{% url 'login' %}" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-semibold text-sm rounded-xl shadow-md shadow-blue-600/30 hover:shadow-blue-500/50 transition duration-200 flex items-center gap-2">
                         <i class="fa-solid fa-right-to-bracket text-xs"></i>
                         Iniciar Sesión
@@ -87,7 +87,7 @@
         <div class="max-w-2xl">
             <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 text-xs font-semibold mb-6 backdrop-blur-md">
                 <span class="w-2 h-2 rounded-full bg-blue-400 animate-pulse"></span>
-                Plataforma de gestión para gimnasios
+                Plataforma de gestión para gimnasios y centros deportivos
             </div>
 
             <div class="flex items-center gap-4 mb-5">
@@ -97,7 +97,7 @@
             </div>
 
             <p class="w-fit pr-4 text-lg sm:text-xl text-slate-300 font-light leading-relaxed mb-8 border-l-4 border-blue-600 pl-4 bg-slate-900/45 py-2 rounded-r-lg backdrop-blur-sm">
-                Gestión inteligente de accesos, cobros y rutinas <br> para gimnasios y socios en un solo lugar.
+                Gestión inteligente de accesos, cobros y rutinas <br> para gimnasios, centros deportivos y sus socios en un solo lugar.
             </p>
 
             <div class="flex flex-wrap gap-4">
@@ -205,7 +205,7 @@
     <section id="actividades-membresias" class="py-20 bg-slate-900 border-y border-slate-800">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center mb-14">
-                <h2 class="text-3xl font-extrabold text-white tracking-tight">Todo lo que tu gimnasio necesita en un solo lugar</h2>
+                <h2 class="text-3xl font-extrabold text-white tracking-tight">Todo lo que tu centro deportivo necesita en un solo lugar</h2>
                 <p class="text-slate-400 mt-2 text-sm">Gestión integral en la nube para recepción, administración y socios.</p>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -300,13 +300,13 @@
                             </div>
                             <div>
                                 <h3 class="text-xl font-bold text-white">Marca Blanca</h3>
-                                <p class="text-xs text-slate-400 font-medium">Tu gimnasio, tu identidad</p>
+                                <p class="text-xs text-slate-400 font-medium">Tu centro, tu identidad</p>
                             </div>
                         </div>
                         <div class="space-y-4">
                             <div class="p-3.5 rounded-xl bg-slate-900/60 border border-slate-800/80 space-y-1">
                                 <p class="text-xs text-slate-400">Personalización Dinámica</p>
-                                <p class="text-sm font-bold text-white">GymTrack × Tu Gimnasio</p>
+                                <p class="text-sm font-bold text-white">GymTrack × Tu Centro</p>
                             </div>
                             <div class="p-3.5 rounded-xl bg-slate-900/60 border border-slate-800/80 space-y-1">
                                 <p class="text-xs text-slate-400">Arquitectura Multi-inquilino</p>
@@ -316,11 +316,11 @@
                                 <p class="text-xs text-slate-400">Soporte e Implementación</p>
                                 <p class="text-xs text-slate-300 font-medium">Puesta en marcha en menos de 24 hs</p>
                                 <div class="flex flex-wrap gap-2 pt-2">
-                                    <a href="https://wa.me/{{ contacto_gymtrack.whatsapp }}?text={{ 'Hola GymTrack, quiero consultar por la implementación en mi gimnasio.'|urlencode }}" target="_blank" rel="noopener"
+                                    <a href="https://wa.me/{{ contacto_gymtrack.whatsapp }}?text={{ 'Hola GymTrack, quiero consultar por la implementación en mi centro deportivo.'|urlencode }}" target="_blank" rel="noopener"
                                        class="flex-1 inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500 hover:text-slate-950 text-xs font-bold transition">
                                         <i class="fa-brands fa-whatsapp text-sm"></i> WhatsApp
                                     </a>
-                                    <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to={{ contacto_gymtrack.email|urlencode }}&amp;su={{ 'Consulta sobre GymTrack'|urlencode }}&amp;body={{ 'Hola GymTrack, quiero consultar por la implementación en mi gimnasio.'|urlencode }}"
+                                    <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to={{ contacto_gymtrack.email|urlencode }}&amp;su={{ 'Consulta sobre GymTrack'|urlencode }}&amp;body={{ 'Hola GymTrack, quiero consultar por la implementación en mi centro deportivo.'|urlencode }}"
                                        target="_blank" rel="noopener" title="{{ contacto_gymtrack.email }}"
                                        class="flex-1 inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-blue-500/40 bg-blue-500/10 text-blue-300 hover:bg-blue-600 hover:text-white text-xs font-bold transition">
                                         <i class="fa-solid fa-envelope text-sm"></i> Email
@@ -352,14 +352,14 @@
             <div class="text-center mb-12">
                 <span class="text-xs font-bold text-blue-400 uppercase tracking-wider">PLANES Y PRECIOS</span>
                 <h2 class="text-3xl font-extrabold text-white tracking-tight mt-1">Planes para Centros Deportivos</h2>
-                <p class="text-slate-400 mt-2 text-sm">Elegí la suscripción mensual que mejor se adapte al volumen de socios de tu gimnasio.</p>
+                <p class="text-slate-400 mt-2 text-sm">Elegí la suscripción mensual que mejor se adapte al volumen de socios de tu centro.</p>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
 <!-- 1. Plan Start -->
                 <div class="bg-slate-950/70 rounded-2xl p-7 border border-slate-800 flex flex-col justify-between">
                     <div>
                         <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Plan Start</span>
-                        <h3 class="text-2xl font-extrabold text-white mt-2 mb-1">Gimnasio Inicial</h3>
+                        <h3 class="text-2xl font-extrabold text-white mt-2 mb-1">Centro Inicial</h3>
                         <p class="text-xs text-slate-400 mb-6">Para boxes y estudios en crecimiento.</p>
                         <ul class="space-y-3 text-xs text-slate-300 mb-8">
                             <li class="flex items-center gap-2"><span class="text-emerald-400 font-bold">✓</span> Hasta 200 socios activos</li>
@@ -418,7 +418,7 @@
                             <li class="flex items-center gap-2"><span class="text-emerald-400 font-bold">✓</span> Soporte técnico dedicado</li>
                         </ul>
                     </div>
-                    <a href="https://wa.me/{{ contacto_gymtrack.whatsapp }}?text={{ 'Hola GymTrack, quiero armar un plan a medida para mi gimnasio.'|urlencode }}" target="_blank" rel="noopener" class="block text-center w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700/80 font-semibold text-xs rounded-xl transition">
+                    <a href="https://wa.me/{{ contacto_gymtrack.whatsapp }}?text={{ 'Hola GymTrack, quiero armar un plan a medida para mi centro deportivo.'|urlencode }}" target="_blank" rel="noopener" class="block text-center w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700/80 font-semibold text-xs rounded-xl transition">
                         Armar Plan a Medida
                     </a>
                 </div>
@@ -433,7 +433,7 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="text-center mb-14">
             <span class="text-xs font-bold text-emerald-400 uppercase tracking-wider">RED DE CENTROS DEPORTIVOS</span>
-            <h2 class="text-3xl font-extrabold text-white tracking-tight mt-1">Gimnasios que trabajan con GymTrack</h2>
+            <h2 class="text-3xl font-extrabold text-white tracking-tight mt-1">Centros que trabajan con GymTrack</h2>
             <p class="text-slate-400 mt-2 text-sm">Establecimientos que ya digitalizaron sus accesos, cobros y rutinas con nuestra plataforma.</p>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 items-stretch">
@@ -534,12 +534,12 @@
                     <div class="w-12 h-12 rounded-xl bg-blue-500/10 border border-blue-500/20 text-blue-400 flex items-center justify-center text-xl mb-5">
                         <i class="fa-solid fa-plus"></i>
                     </div>
-                    <h3 class="text-xl font-bold text-white mb-2">Tu gimnasio puede ser el próximo</h3>
+                    <h3 class="text-xl font-bold text-white mb-2">Tu centro puede ser el próximo</h3>
                     <p class="text-xs text-slate-400 leading-relaxed mb-6">
-                        Configuramos tu propia instancia con el nombre de tu gimnasio, tus aranceles mensuales, tus horarios de clases y el portal móvil para tus socios en menos de 24 horas.
+                        Configuramos tu propia instancia con el nombre de tu centro, tus aranceles mensuales, tus horarios de clases y el portal móvil para tus socios en menos de 24 horas.
                     </p>
                     <ul class="space-y-2 text-xs text-slate-300 mb-6">
-                        <li class="flex items-center gap-2"><span class="text-emerald-400 font-bold">✓</span> Identidad propia (GymTrack × Tu Gimnasio)</li>
+                        <li class="flex items-center gap-2"><span class="text-emerald-400 font-bold">✓</span> Identidad propia (GymTrack × Tu Centro)</li>
                         <li class="flex items-center gap-2"><span class="text-emerald-400 font-bold">✓</span> Migración inicial de tu padrón de socios</li>
                         <li class="flex items-center gap-2"><span class="text-emerald-400 font-bold">✓</span> Capacitación rápida para recepción</li>
                     </ul>
