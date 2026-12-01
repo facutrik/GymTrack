@@ -3,6 +3,8 @@ from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
 
+from planes.middleware import avisar_no_incluido
+from planes.reglas import incluye
 from rutinas.models import DiaEntrenamiento, Ejercicio, Rutina
 from usuarios.models import Usuario
 
@@ -98,6 +100,9 @@ def procesar_rutinas(request, prefijo):
         return None
     for nombre, funcion in ACCIONES.items():
         if request.POST.get('accion') == f'{prefijo}_{nombre}_ejercicio_rutina':
+            if not incluye(request, 'rutinas'):
+                avisar_no_incluido(request)
+                return redirect('dashboard')
             return funcion(request)
     return None
 

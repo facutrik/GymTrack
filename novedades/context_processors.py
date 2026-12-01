@@ -1,4 +1,5 @@
 from novedades.models import LecturaNovedades, Novedad
+from planes.reglas import incluye
 
 ROLES_QUE_PUBLICAN = ('admin', 'recepcion', 'entrenador', 'empleado')
 
@@ -10,7 +11,7 @@ def puede_publicar(user):
 def novedades(request):
     """Novedades de la campana del nav (todas las páginas internas)."""
     user = getattr(request, 'user', None)
-    if not user or not user.is_authenticated:
+    if not user or not user.is_authenticated or not incluye(request, 'novedades'):
         return {}
     visibles = list(Novedad.objects.visibles().select_related('autor')[:15])
     lectura = LecturaNovedades.objects.filter(usuario=user).first()

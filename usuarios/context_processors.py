@@ -7,10 +7,19 @@ de las páginas se muestra el botón "Volver al Panel".
 
 from django.conf import settings
 
+from planes.reglas import plan_actual
+
+# En Start y Pro no se muestra el nombre del gimnasio de ejemplo
+MARCA_GENERICA = {'nombre_fantasia': 'Tu Gimnasio', 'razon_social': 'Tu Gimnasio',
+                  'transferencia_titular': 'Tu Gimnasio', 'transferencia_alias': 'TU.GIMNASIO.MP'}
+
 
 def datos_gimnasio(request):
     """Datos legales del gimnasio (settings.DATOS_GIMNASIO) para el footer y las páginas legales."""
-    return {'gimnasio': getattr(settings, 'DATOS_GIMNASIO', {}),
+    gimnasio = getattr(settings, 'DATOS_GIMNASIO', {})
+    if plan_actual(request) != 'premium':
+        gimnasio = {**gimnasio, **MARCA_GENERICA}
+    return {'gimnasio': gimnasio,
             'contacto_gymtrack': getattr(settings, 'CONTACTO_GYMTRACK', {})}
 
 

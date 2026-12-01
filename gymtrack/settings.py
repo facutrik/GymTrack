@@ -77,6 +77,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'planes.middleware.PlanMiddleware',
 ]
 
 ROOT_URLCONF = 'gymtrack.urls'
@@ -95,6 +96,7 @@ TEMPLATES = [
                 'usuarios.context_processors.navegacion',
                 'usuarios.context_processors.datos_gimnasio',
                 'novedades.context_processors.novedades',
+                'planes.context_processors.plan',
             ],
         },
     },
@@ -136,6 +138,11 @@ HORAS_ANTICIPACION_CANCELAR = 2    # para cancelar una reserva
 HORARIO_INGRESOS = {0: (7, 22), 1: (7, 22), 2: (7, 22), 3: (7, 22), 4: (7, 22), 5: (9, 13)}
 # Para mostrar el sistema fuera de ese horario: GYMTRACK_CONTROL_HORARIO=False en el .env
 CONTROL_HORARIO = _env('GYMTRACK_CONTROL_HORARIO', 'True').lower() in ('1', 'true', 'si', 'yes')
+
+# --- Planes de GymTrack -----------------------------------------------------------------------------
+# 'start', 'pro' o 'premium' (ver planes/reglas.py). Con DEMO_PLANES se elige desde la propia página.
+PLAN = _env('GYMTRACK_PLAN', 'premium').strip().lower()
+DEMO_PLANES = _env('GYMTRACK_DEMO_PLANES', 'False').lower() in ('1', 'true', 'si', 'yes')
 
 AUTH_PASSWORD_VALIDATORS = [
     {

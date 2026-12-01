@@ -11,18 +11,20 @@
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
                 <h1 class="text-3xl font-extrabold text-white tracking-tight">Panel Operativo Diario</h1>
-                <p class="text-slate-400 text-sm mt-1">Control de acceso por DNI, turnos de profesores, rutinas, caja y reservas.</p>
+                <p class="text-slate-400 text-sm mt-1">Control de acceso por DNI{% if plan.fichaje %}, turnos de profesores{% endif %}{% if plan.rutinas %}, rutinas{% endif %}{% if plan.reservas %}, caja y reservas{% else %} y caja{% endif %}.</p>
             </div>
 
             <div class="flex flex-wrap items-center gap-3">
+{% if plan.rutinas %}
                 <button type="button" onclick="document.getElementById('modalRutinaProfesor').classList.remove('hidden')" class="px-4 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs rounded-xl shadow-lg shadow-blue-600/30 transition flex items-center gap-2 cursor-pointer">
                     <i class="fa-solid fa-dumbbell"></i> Gestionar Rutinas
                 </button>
+{% endif %}
             </div>
         </div>
 
         <!-- TARJETAS SUPERIORES -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 {% if plan.reservas %}lg:grid-cols-4{% else %}lg:grid-cols-3{% endif %} gap-5">
             <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between">
                 <div class="flex items-center justify-between mb-4">
                     <div>
@@ -63,6 +65,7 @@
                 </div>
             </div>
 
+{% if plan.reservas %}
             <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between">
                 <div class="flex items-center justify-between mb-4">
                     <div>
@@ -78,6 +81,7 @@
                 </a>
             </div>
 
+{% endif %}
             <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between">
                 <div class="flex items-center justify-between mb-4">
                     <div>
@@ -107,7 +111,7 @@
         </div>
 
         <!-- PERFILES Y JORNADAS DE PROFESORES -->
-        {% if profesores_cards %}
+        {% if profesores_cards and plan.fichaje %}
         <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-3">
                 <div>
@@ -221,8 +225,11 @@
 
     </main>
 
+{% if plan.rutinas %}
     {% include 'includes/modal_rutinas.html' with modal_id='modalRutinaProfesor' modal_editar_id='modalEditarEjercicioEmp' prefijo='empleado' %}
+{% endif %}
 
+{% if plan.fichaje %}
     <!-- MODAL ARRANCAR JORNADA -->
     <div id="modalIniciarTurno" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
@@ -272,6 +279,7 @@
     </div>
 
     <!-- MODAL ASISTENCIA RÁPIDA -->
+{% endif %}
     <div id="asistenciaModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
             <div class="flex items-center justify-between border-b border-slate-800 pb-3">

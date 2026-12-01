@@ -11,6 +11,8 @@ from membresias.models import MembresiaSocio, Plan
 from actividades.models import Actividad, Clase
 from reservas.models import Reserva
 from pagos.models import Pago
+from planes.cupo import hay_lugar, mensaje_cupo, socios_activos
+from planes.reglas import incluye, limite_socios
 from asistencias.models import Asistencia
 
 ROLES_PADRON = ('admin', 'recepcion', 'empleado', 'entrenador')
@@ -35,6 +37,9 @@ def _alta_socio(request, hoy):
     if Usuario.objects.filter(username=dni).exists():
         messages.error(request, f'El DNI {dni} ya está registrado en el sistema.')
         return
+    if not hay_lugar(request):
+        messages.error(request, mensaje_cupo(request))
+        return
 
     nuevo_user = Usuario.objects.create_user(
         username=dni, email=email, password=dni,
@@ -51,7 +56,8 @@ def _alta_socio(request, hoy):
 
     # Membresía, inscripción y cobro inicial (opcionales)
     plan_obj = Plan.objects.filter(id=plan_id).first() if plan_id else None
-    act_obj = Actividad.objects.filter(id=actividad_id).first() if actividad_id else None
+    act_obj = (Actividad.objects.filter(id=actividad_id).first()
+               if actividad_id and incluye(request, 'reservas') else None)
     if not (plan_obj or act_obj):
         messages.success(request, f'Socio {nombre} {apellido} registrado (sin cobro inicial). Usuario y clave: {dni}')
         return
@@ -93,6 +99,9 @@ def _editar_socio(request):
 
 def _toggle_baja_socio(request):
     socio_user = get_object_or_404(Usuario, id=request.POST.get('socio_id'), rol='socio', is_superuser=False)
+    if not socio_user.is_active and not hay_lugar(request):
+        messages.error(request, mensaje_cupo(request))
+        return
     socio_user.is_active = not socio_user.is_active
     socio_user.save()
     estado = 'activo' if socio_user.is_active else 'dado de baja'
@@ -207,6 +216,8 @@ def _padron_socios(request, url_padron):
         'query': query,
         'filtro_estado': filtro_estado,
         'total_socios': len(socios_lista),
+        'cupo_socios': limite_socios(request),
+        'socios_activos': socios_activos(),
         'planes_disponibles': Plan.objects.all().order_by('precio'),
         'actividades_disponibles': Actividad.objects.filter(activa=True).order_by('nombre'),
     }

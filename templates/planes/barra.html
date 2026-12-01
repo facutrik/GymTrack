@@ -1,0 +1,13 @@
+{% comment %}Selector de plan para demostraciones (GYMTRACK_DEMO_PLANES=True).{% endcomment %}
+<div class="bg-slate-950 border-b border-slate-800">
+    <form method="post" action="{% url 'elegir_plan' %}" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-center gap-2 text-xs">
+        {% csrf_token %}
+        <span class="font-semibold text-slate-400">Mostrar como:</span>
+        {% for clave, nombre in plan.opciones %}
+            <button type="submit" name="plan" value="{{ clave }}" {% if clave == plan.clave %}aria-current="true"{% endif %}
+                    class="px-3 py-1 rounded-lg font-bold border cursor-pointer transition {% if clave == plan.clave %}bg-blue-600 border-blue-500 text-white{% else %}bg-slate-900 border-slate-700 text-slate-300 hover:text-white{% endif %}">
+                {{ nombre }}
+            </button>
+        {% endfor %}
+    </form>
+</div>

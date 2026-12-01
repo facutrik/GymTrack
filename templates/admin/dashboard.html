@@ -10,11 +10,11 @@
         <!-- CABECERA -->
         <div>
             <h1 class="text-3xl font-extrabold text-white tracking-tight">Panel de Administración</h1>
-            <p class="text-slate-400 text-sm mt-1">Socios, personal, actividades, ingresos, membresías y rutinas del gimnasio.</p>
+            <p class="text-slate-400 text-sm mt-1">Socios, personal{% if plan.reservas %}, actividades{% endif %}, ingresos{% if plan.rutinas %}, membresías y rutinas{% else %} y membresías{% endif %} del gimnasio.</p>
         </div>
 
         <!-- TARJETAS SUPERIORES (mismo formato que el panel de empleado) -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 {% if plan.reservas %}lg:grid-cols-4{% else %}lg:grid-cols-3{% endif %} gap-5">
             <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between">
                 <div class="flex items-center justify-between mb-4">
                     <div>
@@ -55,6 +55,7 @@
                 </div>
             </div>
 
+{% if plan.reservas %}
             <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between">
                 <div class="flex items-center justify-between mb-4">
                     <div>
@@ -70,6 +71,7 @@
                 </a>
             </div>
 
+{% endif %}
             <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between">
                 <div class="flex items-center justify-between mb-4">
                     <div>
@@ -102,7 +104,7 @@
         </div>
 
         <!-- MEMBRESÍAS Y RUTINAS -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div class="grid grid-cols-1 {% if plan.rutinas %}md:grid-cols-2{% endif %} gap-5">
             <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-6 flex flex-col justify-between gap-5">
                 <div class="flex items-start gap-4">
                     <div class="w-11 h-11 shrink-0 rounded-xl bg-blue-500/10 text-blue-400 flex items-center justify-center text-lg">
@@ -119,6 +121,7 @@
                 </a>
             </div>
 
+{% if plan.rutinas %}
             <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-6 flex flex-col justify-between gap-5">
                 <div class="flex items-start gap-4">
                     <div class="w-11 h-11 shrink-0 rounded-xl bg-purple-500/10 text-purple-400 flex items-center justify-center text-lg">
@@ -137,12 +140,15 @@
                     <i class="fa-solid fa-dumbbell text-[11px]"></i> Gestionar Rutinas
                 </button>
             </div>
+{% endif %}
         </div>
 
     </main>
 
     <!-- ============================================================== -->
+{% if plan.rutinas %}
     {% include 'includes/modal_rutinas.html' with modal_id='modalRutinasAdmin' modal_editar_id='modalEditarEjercicioStaff' prefijo='admin' %}
+{% endif %}
 
     {% include 'includes/modal_cobro.html' with url_cobro='dashboard' %}
 {% endblock %}

@@ -10,7 +10,7 @@
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
                 <h1 class="text-3xl font-extrabold text-white tracking-tight">Gestión de Personal & Instructores</h1>
-                <p class="text-slate-400 text-sm mt-1">Supervisión de staff, altas, edición de datos, horas del mes e historial.</p>
+                <p class="text-slate-400 text-sm mt-1">Supervisión de staff, altas, edición de datos{% if plan.fichaje %}, horas del mes e historial{% endif %}.</p>
             </div>
             <button onclick="document.getElementById('modalAltaEmpleado').classList.remove('hidden')" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs rounded-xl shadow-lg shadow-blue-600/30 transition flex items-center gap-2 cursor-pointer">
                 <i class="fa-solid fa-user-plus"></i> Registrar Empleado
@@ -26,7 +26,9 @@
                             <th class="py-3 px-4">Empleado</th>
                             <th class="py-3 px-4">Usuario / DNI</th>
                             <th class="py-3 px-4">Rol</th>
+{% if plan.fichaje %}
                             <th class="py-3 px-4 text-center">Horas Este Mes</th>
+{% endif %}
                             <th class="py-3 px-4">Estado</th>
                             <th class="py-3 px-4 text-right">Acciones</th>
                         </tr>
@@ -46,11 +48,13 @@
                                         {{ item.usuario.rol|default:"Empleado" }}
                                     </span>
                                 </td>
+{% if plan.fichaje %}
                                 <td class="py-3.5 px-4 text-center">
                                     <span class="font-extrabold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 rounded-lg">
                                         {{ item.horas_mes }}
                                     </span>
                                 </td>
+{% endif %}
                                 <td class="py-3.5 px-4">
                                     {% if item.usuario.is_active %}
                                         <span class="text-emerald-400 font-semibold flex items-center gap-1.5 text-[11px]">
@@ -69,10 +73,12 @@
                                         <i class="fa-solid fa-pen-to-square"></i> Editar
                                     </button>
 
+{% if plan.fichaje %}
                                     <!-- Botón Historial -->
                                     <button type="button" onclick="document.getElementById('modal-historial-{{ item.usuario.id }}').classList.remove('hidden')" class="btn-accion btn-accion--info">
                                         <i class="fa-solid fa-clock-rotate-left"></i> Historial
                                     </button>
+{% endif %}
 
                                     <!-- Alternar Baja -->
                                     <form method="POST" class="inline"
@@ -238,6 +244,7 @@
         </div>
     </div>
 
+{% if plan.fichaje %}
     <!-- MODALES DE HISTORIAL (AISLADOS FUERA DE LA TABLA) -->
     {% for item in empleados %}
         <div id="modal-historial-{{ item.usuario.id }}" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
@@ -287,6 +294,7 @@
             </div>
         </div>
     {% endfor %}
+{% endif %}
 {% endblock %}
 
 {% block scripts %}

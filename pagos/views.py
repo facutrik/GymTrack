@@ -12,6 +12,7 @@ from django.utils import timezone
 from pagos.avisos import avisar_solicitud_recibida, avisar_solicitud_resuelta
 from pagos.cobros import ACCIONES_COBRO, activar_plan, contexto_cobro, registrar_cobro
 from pagos.models import DIAS_ARREPENTIMIENTO, Pago, SolicitudArrepentimiento
+from planes.cupo import hay_lugar, mensaje_cupo
 
 MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio',
          'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre']
@@ -49,6 +50,10 @@ def _nombre_socio(pago):
 # ACCIONES DE CAJA: confirmar pagos hechos desde la web y resolver arrepentimientos
 def _confirmar_pago(request, hoy):
     pago = get_object_or_404(Pago.objects.pendientes(), id=request.POST.get('pago_id'))
+    usuario = pago.socio.usuario
+    if usuario and not usuario.is_active and not hay_lugar(request):
+        messages.error(request, mensaje_cupo(request))
+        return
     with transaction.atomic():
         if pago.plan:
             pago.membresia = activar_plan(pago.socio, pago.plan, hoy)

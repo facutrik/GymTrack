@@ -7,6 +7,8 @@ from django.contrib import messages
 from actividades.models import Actividad, Clase
 from membresias.models import MembresiaSocio, Plan
 from pagos.models import Pago
+from planes.cupo import hay_lugar, mensaje_cupo
+from planes.reglas import incluye
 from reservas.models import Reserva
 from socios.models import Socio
 from usuarios.models import Usuario
@@ -87,7 +89,8 @@ def registrar_cobro(request, hoy):
         socio_user = Usuario.objects.filter(username=dni_socio, rol='socio', is_superuser=False).first()
         socio = Socio.para_usuario(socio_user) if socio_user else None
     plan = Plan.objects.filter(id=plan_id).first() if plan_id else None
-    actividad = Actividad.objects.filter(id=actividad_id).first() if actividad_id else None
+    actividad = (Actividad.objects.filter(id=actividad_id).first()
+                 if actividad_id and incluye(request, 'reservas') else None)
 
     if not socio or not socio.usuario:
         messages.error(request, 'Seleccioná un socio de la lista para registrar el cobro.')
@@ -97,6 +100,9 @@ def registrar_cobro(request, hoy):
         return
 
     usuario = socio.usuario
+    if not usuario.is_active and not hay_lugar(request):
+        messages.error(request, mensaje_cupo(request))
+        return
     nombre_socio = usuario.get_full_name() or usuario.username
     conceptos = []
     membresia = None

@@ -23,8 +23,12 @@ from pagos.cobros import ACCIONES_COBRO, contexto_cobro, registrar_cobro
 from asistencias.horario import fuera_de_horario
 from reservas.horarios import clase_por_empezar
 from rutinas.models import Rutina, DiaEntrenamiento, Ejercicio
+from planes.middleware import avisar_no_incluido
+from planes.reglas import incluye
 from rutinas.staff import contexto_rutinas, procesar_rutinas
 from rutinas.views import obtener_recordatorios
+
+ROLES_PERSONAL = ['recepcion', 'entrenador', 'admin', 'empleado']
 
 
 try:
@@ -245,6 +249,9 @@ def dashboard(request):
 
         # C. INICIAR / CORTAR TURNO DE PROFESORES
         if request.method == 'POST' and 'accion_profesor' in request.POST:
+            if not incluye(request, 'fichaje'):
+                avisar_no_incluido(request)
+                return redirect('dashboard')
             accion_p = request.POST.get('accion_profesor')
             profe_id = request.POST.get('profesor_id')
             profe_obj = get_object_or_404(Usuario, id=profe_id)
@@ -508,6 +515,11 @@ def dashboard(request):
 
         rutina_propia = Rutina.objects.filter(socio=user, tipo='personalizada').prefetch_related('dias__ejercicios').first()
 
+        if (request.method == 'POST' and not incluye(request, 'rutinas') and request.POST.get('accion') in
+                ('agregar_ejercicio_custom', 'editar_ejercicio_custom', 'eliminar_ejercicio_custom')):
+            avisar_no_incluido(request)
+            return redirect('dashboard')
+
         if request.method == 'POST' and request.POST.get('accion') == 'agregar_ejercicio_custom':
             if not rutina_propia:
                 rutina_propia = Rutina.objects.create(socio=user, tipo='personalizada', nombre='Mi Rutina Propia')
@@ -608,7 +620,7 @@ def admin_empleados(request):
         accion = request.POST.get('accion')
         if accion == 'toggle_baja':
             emp_id = request.POST.get('empleado_id')
-            empleado = get_object_or_404(Usuario, id=emp_id)
+            empleado = get_object_or_404(Usuario, id=emp_id, rol__in=ROLES_PERSONAL)
             if empleado == user:
                 messages.error(request, "No podés darte de baja a vos mismo.")
             else:
@@ -625,7 +637,9 @@ def admin_empleados(request):
             rol = request.POST.get('rol', 'entrenador').strip()
             password = request.POST.get('password', '').strip()
             datos = Usuario(username=username, email=email, first_name=nombre, last_name=apellido)
-            if Usuario.objects.filter(username=username).exists():
+            if rol not in ROLES_PERSONAL:
+                messages.error(request, 'Elegí un rol de personal válido.')
+            elif Usuario.objects.filter(username=username).exists():
                 messages.error(request, f"El usuario o DNI {username} ya existe.")
             elif error_clave := _error_de_clave(password, datos):
                 messages.error(request, f"No se registró el empleado. {error_clave}")
@@ -644,11 +658,12 @@ def admin_empleados(request):
             return redirect('admin_empleados')
         elif accion == 'editar':
             emp_id = request.POST.get('empleado_id')
-            empleado = get_object_or_404(Usuario, id=emp_id)
+            empleado = get_object_or_404(Usuario, id=emp_id, rol__in=ROLES_PERSONAL)
             empleado.first_name = request.POST.get('nombre', '').strip()
             empleado.last_name = request.POST.get('apellido', '').strip()
             empleado.email = request.POST.get('email', '').strip()
-            empleado.rol = request.POST.get('rol', empleado.rol).strip()
+            nuevo_rol = request.POST.get('rol', empleado.rol).strip()
+            empleado.rol = nuevo_rol if nuevo_rol in ROLES_PERSONAL else empleado.rol
             nueva_clave = request.POST.get('password', '').strip()
             if nueva_clave:
                 if error_clave := _error_de_clave(nueva_clave, empleado):
@@ -662,7 +677,7 @@ def admin_empleados(request):
             return redirect('admin_empleados')
     query = request.GET.get('q', '').strip()
     filtro_rol = request.GET.get('rol', 'todos')
-    empleados_qs = Usuario.objects.filter(rol__in=['recepcion', 'entrenador', 'admin', 'empleado']).order_by('-date_joined')
+    empleados_qs = Usuario.objects.filter(rol__in=ROLES_PERSONAL).order_by('-date_joined')
     if query:
         empleados_qs = empleados_qs.filter(
             Q(username__icontains=query) |

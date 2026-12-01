@@ -1,16 +1,4 @@
 {% load static %}<!DOCTYPE html>
-{% comment %}
-    Plantilla base de todas las páginas internas (admin, empleado y socio).
-    Tiene el head, el nav, los mensajes, el footer y el cartel de confirmación: no los copies en cada página.
-
-    Bloques que puede usar cada página:
-      title        → texto de la pestaña (después de "GymTrack - ")
-      head         → estilos o scripts extra en el <head>
-      nav_acciones → botones extra a la derecha del nav (ej: campana de novedades del socio)
-      content      → el contenido; normalmente un <main class="max-w-7xl mx-auto ..."> y los modales
-      scripts      → los <script> propios de la página
-    El rol que se muestra en el nav sale de usuarios/context_processors.py.
-{% endcomment %}
 <html lang="es">
 <head>
     <meta charset="UTF-8">
@@ -34,13 +22,6 @@
             font-family: "Squada One", sans-serif;
         }
 
-        /*
-         * Botones de acción de filas y tarjetas (Ver, Editar, Dar de baja, Eliminar...).
-         * Son blancos y toman el color de la acción al pasar el mouse.
-         *   <button class="btn-accion btn-accion--editar"><i class="fa-solid fa-pen"></i> Editar</button>
-         * Variantes: --ver (verde), --exito (verde), --editar (azul), --info (violeta),
-         *            --pausar (ámbar), --peligro (rojo). Agregá --icono si el botón es solo un ícono.
-         */
         .btn-accion {
             display: inline-flex; align-items: center; justify-content: center; gap: .375rem;
             padding: .375rem .75rem; border-radius: .5rem; border: 1px solid #334155;
@@ -66,13 +47,13 @@
             <div class="flex items-center justify-between gap-4 h-16">
                 <a href="{% if user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'inicio' %}{% endif %}" class="flex items-center gap-3 shrink-0" title="Ir al inicio">
                     <img src="{% static 'img/logo-gymtrack.svg' %}" alt="Logo GymTrack"
-                         class="h-11 w-auto object-contain drop-shadow-[0_2px_10px_rgba(59,76,202,0.45)]">
+                        class="h-11 w-auto object-contain drop-shadow-[0_2px_10px_rgba(59,76,202,0.45)]">
                     <span class="flex items-baseline gap-2">
                         <span class="font-brand italic font-extrabold text-3xl tracking-wide">
                             <span class="marca-GymTrack text-[#3f51d6] drop-shadow-[0_1px_1px_rgba(0,0,0,0.8)]">GYM</span><span class="marca-GymTrack text-white">track</span>
                         </span>
                         <span class="hidden sm:inline text-xs font-light text-slate-500">×</span>
-                        <span class="hidden sm:inline text-xs font-bold uppercase tracking-wider text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-md">Bodynamic</span>
+                        <span class="hidden sm:inline text-xs font-bold uppercase tracking-wider text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-md">{{ gimnasio.nombre_fantasia }}</span>
                     </span>
                 </a>
 
@@ -101,7 +82,7 @@
                             </p>
                         </div>
                     </div>
-                    {% include 'includes/campana_novedades.html' %}
+                    {% if plan.novedades %}{% include 'includes/campana_novedades.html' %}{% endif %}
                     {% block nav_acciones %}{% endblock %}
                     <form action="{% url 'logout' %}" method="post">
                         {% csrf_token %}
@@ -114,6 +95,8 @@
             </div>
         </div>
     </nav>
+
+    {% if plan.demo and user.is_authenticated %}{% include 'planes/barra.html' %}{% endif %}
 
     <!-- MENSAJES (los mismos en todo el sitio) -->
     {% if messages %}
@@ -137,7 +120,7 @@
     {% include 'includes/footer.html' %}
 
     <script src="{% static 'js/includes/confirmar.js' %}"></script>
-    {% if user.is_authenticated %}<script src="{% static 'js/includes/novedades.js' %}"></script>{% endif %}
+    {% if user.is_authenticated and plan.novedades %}<script src="{% static 'js/includes/novedades.js' %}"></script>{% endif %}
     {% block scripts %}{% endblock %}
 </body>
 </html>

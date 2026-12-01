@@ -8,6 +8,7 @@ from actividades import views as actividades_views
 from asistencias import views as asistencias_views
 from rutinas import views as rutinas_views
 from novedades import views as novedades_views
+from planes import views as planes_views
 
 urlpatterns = [
 # Portada pública y autenticación
@@ -39,6 +40,9 @@ urlpatterns = [
 
 # Selector central de dashboard
     path('dashboard/', usuarios_views.dashboard, name='dashboard'),
+
+# Selector de plan (modo demostración)
+    path('plan/', planes_views.elegir_plan, name='elegir_plan'),
 
 # Modulo Admin
     path('admin-panel/socios/', socios_views.admin_socios, name='admin_socios'),

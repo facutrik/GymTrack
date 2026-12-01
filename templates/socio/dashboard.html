@@ -10,7 +10,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
                 <h1 class="text-3xl font-extrabold text-white tracking-tight">Hola, {{ user.first_name|default:user.username }}</h1>
-                <p class="text-slate-400 text-sm mt-1">Elegí una sección para gestionar tus entrenamientos, clases, pagos y perfil.</p>
+                <p class="text-slate-400 text-sm mt-1">Elegí una sección para gestionar {% if plan.rutinas %}tus entrenamientos, {% endif %}clases, pagos y perfil.</p>
             </div>
             <div class="sm:self-end">
                 {% if cuota_al_dia and membresia_actual %}
@@ -37,7 +37,8 @@
 
 
         <!-- TARJETAS DE ACCESO -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 {% if plan.rutinas %}lg:grid-cols-4{% else %}lg:grid-cols-3{% endif %} gap-6">
+{% if plan.rutinas %}
             <a href="{% url 'mi_rutina' %}" class="p-6 rounded-3xl bg-slate-900/70 border border-slate-800 hover:border-blue-500 transition text-left w-full block group">
                 <div class="flex items-center justify-between mb-4">
                     <div class="w-12 h-12 rounded-2xl bg-blue-600/10 text-blue-400 flex items-center justify-center text-xl group-hover:scale-105 transition">
@@ -52,7 +53,9 @@
                     Planes básicos, rutina del profesor y tu rutina semanal de 7 días.
                 </p>
             </a>
+{% endif %}
 
+{% if plan.reservas %}
             <a href="{% url 'mis_reservas' %}" class="p-6 rounded-3xl bg-slate-900/70 border border-slate-800 hover:border-emerald-500 transition text-left w-full block group">
                 <div class="flex items-center justify-between mb-4">
                     <div class="w-12 h-12 rounded-2xl bg-emerald-600/10 text-emerald-400 flex items-center justify-center text-xl group-hover:scale-105 transition">
@@ -67,6 +70,7 @@
                     Clases inscriptas y catálogo de disciplinas disponibles.
                 </p>
             </a>
+{% endif %}
 
             <a href="{% url 'mis_pagos' %}" class="p-6 rounded-3xl bg-slate-900/70 border border-slate-800 hover:border-amber-500 transition text-left w-full block group">
                 <div class="flex items-center justify-between mb-4">

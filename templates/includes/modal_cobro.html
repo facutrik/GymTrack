@@ -91,6 +91,7 @@
                         <option value="grupo_pilates" data-precio="0">Pilates (elegir días por semana)</option>
                     </select>
                 </div>
+{% if plan.reservas %}
                 <div>
                     <label class="block text-slate-400 uppercase text-[10px] font-bold mb-1.5 tracking-wider">3. Anotar en actividad (opcional)</label>
                     <select name="actividad_id" id="selectActividadUnificado" onchange="recalcularTotalCobroUnificado()"
@@ -103,6 +104,7 @@
                         {% endfor %}
                     </select>
                 </div>
+{% endif %}
             </div>
 
             <div id="bloqueFrecuenciaPilatesUnificado" class="hidden p-3.5 rounded-xl bg-slate-950 border border-blue-500/40 space-y-2">
